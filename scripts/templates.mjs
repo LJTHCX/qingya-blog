@@ -50,7 +50,7 @@ function layout({ config, title, description, root, active = "", bodyClass = "",
   <link rel="icon" href="${root}assets/images/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="${root}assets/css/style.css" />
 </head>
-<body class="${escapeHtml(bodyClass)}">
+<body id="top" class="${escapeHtml(bodyClass)}">
   <a class="skip-link" href="#main-content">跳到正文</a>
   <div class="page-wash" aria-hidden="true"></div>
 

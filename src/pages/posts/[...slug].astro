@@ -235,7 +235,7 @@ const relatedPosts = await getRelatedPosts(entry, 5);
           id={entry.id}
         />
         {
-          !processedImage && (
+          (!processedImage || !coverImageConfig.enableInPost) && (
             <div class="border-(--line-divider) border-dashed border-b mt-3 mb-5" />
           )
         }

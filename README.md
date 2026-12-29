@@ -17,7 +17,7 @@
 3. 给首页横幅标题增加了 `text-wrap: balance`，让手机端换行更均衡。
 4. 将云端部署流程合并为唯一的 GitHub Actions 工作流 `.github/workflows/pages.yml`，使用 pnpm 构建 `dist/`，并上传到 GitHub Pages。
 5. 保留了升级前的「青芽」基础版博客，位于本仓库的 `qingya-basic` 分支。
-6. 首页文章卡片采用无封面的纯文字排版：通过 `siteConfig.postListLayout.showCover = false` 关闭列表封面，标签与圆形阅读按钮放在卡片底部，移动端阅读按钮移到右上角，文章详情页封面保持不变。
+6. 首页文章卡片与文章详情页正文首部均不显示封面：通过 `siteConfig.postListLayout.showCover = false` 和 `coverImageConfig.enableInPost = false` 关闭展示；标签与圆形阅读按钮放在卡片底部，移动端阅读按钮移到右上角。文章原有封面数据和分享海报资源仍保留。
 
 原始仓库中的 Vercel、Cloudflare Worker 配置没有用于本次部署；`wrangler.toml` 中的名称取自你原有仓库的 `update_worker_name_to_ljthcx` 分支。
 

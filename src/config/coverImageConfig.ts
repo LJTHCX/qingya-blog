@@ -16,8 +16,8 @@ import type { CoverImageConfig } from "../types/config";
  * ---
  */
 export const coverImageConfig: CoverImageConfig = {
-	// 是否在文章详情页显示封面图
-	enableInPost: true,
+	// 是否在文章详情页显示封面图（关闭：文章正文首部不展示封面，分享海报等资源不受影响）
+	enableInPost: false,
 
 	randomCoverImage: {
 		// 随机封面图功能开关

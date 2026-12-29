@@ -2,7 +2,7 @@
 
 这是我的个人静态博客，基于原有的 [LJTHCX/Firefly](https://github.com/LJTHCX/Firefly) 仓库改造，通过 GitHub Pages 部署，并使用自定义域名访问。
 
-- **正式访问地址：** <https://www.noz.xyz/>
+- **正式访问地址（目标）：** <https://www.noz.xyz/>
 - **GitHub Pages 源站：** <https://ljthcx.github.io/qingya-blog/>
 - **当前仓库：** <https://github.com/LJTHCX/qingya-blog>
 - **主题上游：** [CuteLeaf/Firefly](https://github.com/CuteLeaf/Firefly)（MIT License，见 [LICENSE](./LICENSE)）
@@ -148,7 +148,7 @@ git push
 - `public/CNAME` 内容为 `www.noz.xyz`，构建时会复制到 `dist/CNAME`；
 - `src/config/siteConfig.ts` 中的 `site_url` 为 `https://www.noz.xyz/`；
 - `src/config/sitePath.ts` 中的 `BASE_PATH` 为 `"/"`；
-- GitHub 仓库的 Pages 设置中将自定义域名设为 `www.noz.xyz`，并启用强制 HTTPS。
+- GitHub 仓库的 Pages 自定义域名已设为 `www.noz.xyz`；强制 HTTPS 需要在 DNS 解析生效、TLS 证书签发后再启用。
 
 ### DNS 需要如何设置
 
@@ -161,6 +161,8 @@ git push
 如果希望 `noz.xyz` 主域名也访问，可以额外配置 GitHub Pages 的 apex A 记录（`185.199.108.153`、`185.199.109.153`、`185.199.110.153`、`185.199.111.153`）或使用服务商支持的 ALIAS/ANAME；之后在 Pages 中把主域名也加入自定义域名以完成 HTTPS 证书签发。只访问 `www.noz.xyz` 时只需要上面一条 `CNAME`。
 
 > 如果域名当前仍使用 Afternic 的名称服务器或停放记录，需要先在 GoDaddy 域名管理页面关闭停放、改用可编辑的 DNS 服务，再添加 `www` 的 CNAME 记录。DNS 变更全球生效通常需要几分钟到数小时；生效后 GitHub Pages 会自动签发 HTTPS 证书。
+>
+> 在 DNS 生效前，`https://ljthcx.github.io/qingya-blog/` 会重定向到尚未接入本站的自定义域名，因此远程页面暂时无法正常访问；本地预览 `pnpm dev` 不受影响。
 
 ### 如果以后换站点地址
 

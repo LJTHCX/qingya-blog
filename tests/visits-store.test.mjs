@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BlobPreconditionFailedError } from "@vercel/blob";
+import { BlobNotFoundError, BlobPreconditionFailedError } from "@vercel/blob";
 import {
 	createVisitsStore,
 	VisitValidationError,
@@ -8,12 +8,14 @@ import {
 } from "../lib/visits-store.js";
 
 class FakeBlobBackend {
-	constructor({ delayMs = 0 } = {}) {
+	constructor({ delayMs = 0, weakGetEtag = false } = {}) {
 		this.content = null;
 		this.version = 0;
 		this.delayMs = delayMs;
-		this.calls = { get: 0, put: 0, conflicts: 0, createConflicts: 0 };
+		this.weakGetEtag = weakGetEtag;
+		this.calls = { get: 0, head: 0, put: 0, conflicts: 0, createConflicts: 0 };
 		this.get = this.get.bind(this);
+		this.head = this.head.bind(this);
 		this.put = this.put.bind(this);
 	}
 
@@ -33,9 +35,21 @@ class FakeBlobBackend {
 		const snapshot = { content: this.content, etag: this.etag };
 		return {
 			statusCode: 200,
-			blob: { pathname, etag: snapshot.etag, contentType: "application/json", size: snapshot.content.length },
+			blob: {
+				pathname,
+				etag: this.weakGetEtag ? `W/${snapshot.etag}` : snapshot.etag,
+				contentType: "application/json",
+				size: snapshot.content.length,
+			},
 			stream: new Response(snapshot.content).body,
 		};
+	}
+
+	async head(pathname) {
+		this.calls.head += 1;
+		await this.wait();
+		if (this.content === null) throw new BlobNotFoundError();
+		return { pathname, etag: this.etag };
 	}
 
 	async put(pathname, body, options) {
@@ -74,6 +88,7 @@ function makeStore(fake, overrides = {}) {
 	return createVisitsStore({
 		env: ENV,
 		getBlob: fake.get,
+		headBlob: fake.head,
 		putBlob: fake.put,
 		sleep: (milliseconds) => new Promise((resolve) => setTimeout(resolve, Math.min(milliseconds, 8))),
 		...overrides,
@@ -102,6 +117,19 @@ test("empty store returns a complete zero payload", async () => {
 	assert.deepEqual(stats.pages, []);
 	assert.equal(stats.trend.length, 7);
 	assert.equal(fake.calls.put, 0);
+});
+
+test("conditional writes use the strong ETag from head when the download ETag is weak", async () => {
+	const fake = new FakeBlobBackend({ weakGetEtag: true });
+	const store = makeStore(fake);
+	await store.track({ path: "/", title: "首页", visitorId: visitor(1) });
+	await store.track({ path: "/", title: "首页", visitorId: visitor(2) });
+
+	const stats = await store.getPublicStats();
+	assert.equal(stats.totalViews, 2);
+	assert.equal(stats.totalVisitors, 2);
+	assert.equal(fake.parse().totalViews, 2);
+	assert.ok(fake.calls.head >= 2);
 });
 
 test("store validates paths and visitor ids before writing", async () => {

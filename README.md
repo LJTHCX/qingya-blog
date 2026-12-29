@@ -1,9 +1,9 @@
 # JulY 的博客 · 基于 Firefly
 
-这是我的个人静态博客，基于原有的 [LJTHCX/Firefly](https://github.com/LJTHCX/Firefly) 仓库改造，通过 GitHub Pages 部署，并使用自定义域名访问。
+这是我的个人静态博客，基于原有的 [LJTHCX/Firefly](https://github.com/LJTHCX/Firefly) 仓库改造。当前主站通过 **Vercel** 部署，并使用自定义域名 `7a7a68.xyz` 访问；GitHub Pages 配置保留为备用发布方式。
 
-- **正式访问地址（目标）：** <https://www.noz.xyz/>
-- **GitHub Pages 源站：** <https://ljthcx.github.io/qingya-blog/>
+- **正式访问地址：** <https://7a7a68.xyz/>
+- **GitHub Pages 备用源站：** <https://ljthcx.github.io/qingya-blog/>
 - **当前仓库：** <https://github.com/LJTHCX/qingya-blog>
 - **主题上游：** [CuteLeaf/Firefly](https://github.com/CuteLeaf/Firefly)（MIT License，见 [LICENSE](./LICENSE)）
 - **原始仓库：** <https://github.com/LJTHCX/Firefly>（保持原样，未改动）
@@ -12,14 +12,14 @@
 
 ## 相比原始 Firefly 仓库的调整
 
-1. 将站点部署位置适配为自定义域名根路径 `https://www.noz.xyz/`，通过 `public/CNAME` 声明域名，并统一修正了导航、图标、重定向与搜索链接；构建结果仍是可任意托管在静态服务器上的 HTML、CSS、JS 与图片。
+1. 将站点部署位置适配为自定义域名根路径 `https://7a7a68.xyz/`，统一修正了导航、图标、重定向与搜索链接；构建结果仍是可部署在 Vercel 或任意静态服务器上的 HTML、CSS、JS 与图片。
 2. 原仓库的 77 篇文章都引用了同目录的 `cover.jpg`，但仓库里没有这些图片文件。这里使用 Firefly 仓库自带的 `cover.avif` 插画生成了统一的 `cover.jpg`，并补齐到文章根目录及 9 个子目录，避免首页卡片出现空白封面。你可以随时替换为喜欢的图片。
 3. 给首页横幅标题增加了 `text-wrap: balance`，让手机端换行更均衡。
-4. 将云端部署流程合并为唯一的 GitHub Actions 工作流 `.github/workflows/pages.yml`，使用 pnpm 构建 `dist/`，并上传到 GitHub Pages。
+4. 主站使用 Vercel 托管，构建命令与输出目录由 `vercel.json` 定义；同时保留 GitHub Actions 工作流 `.github/workflows/pages.yml`，用于备份部署到 GitHub Pages。
 5. 保留了升级前的「青芽」基础版博客，位于本仓库的 `qingya-basic` 分支。
 6. 首页文章卡片与文章详情页正文首部均不显示封面：通过 `siteConfig.postListLayout.showCover = false` 和 `coverImageConfig.enableInPost = false` 关闭展示；标签与圆形阅读按钮放在卡片底部，移动端阅读按钮移到右上角。文章原有封面数据和分享海报资源仍保留。
 
-原始仓库中的 Vercel、Cloudflare Worker 配置没有用于本次部署；`wrangler.toml` 中的名称取自你原有仓库的 `update_worker_name_to_ljthcx` 分支。
+Cloudflare Worker 配置没有用于本次部署；`wrangler.toml` 中的名称取自你原有仓库的 `update_worker_name_to_ljthcx` 分支。
 
 ## 快速开始
 
@@ -93,7 +93,7 @@ draft: false
 | 评论系统（当前 `none`，未启用） | [commentConfig.ts](./src/config/commentConfig.ts) |
 | 相册（当前原配置已开启页面，但未添加相册） | [galleryConfig.ts](./src/config/galleryConfig.ts) |
 | 站点部署根路径（自定义域名时保持 `"/"`） | [sitePath.ts](./src/config/sitePath.ts) |
-| 自定义域名声明 | [public/CNAME](./public/CNAME) |
+| GitHub Pages 备用域名声明 | [public/CNAME](./public/CNAME) |
 
 背景图片放在 `src/assets/images/`，头像在 `src/assets/images/a.jpg`，公开静态资源放在 `public/`。
 
@@ -113,14 +113,14 @@ draft: false
 ├─ public/                壁纸、音乐、Live2D、字体等原样复制的静态资源
 ├─ scripts/               图标生成与新建文章脚本
 ├─ docs/                  上游 Firefly 多语言说明与截图
-├─ .github/workflows/     GitHub Pages 自动部署
+├─ .github/workflows/     GitHub Pages 备用自动部署
 ├─ astro.config.mjs       Astro 配置（base 来自 sitePath.ts）
 ├─ package.json           pnpm 脚本与依赖
 ├─ pnpm-lock.yaml         依赖锁文件
 └─ README-FIREFLY.md      上游 Firefly 原始 README（保留供参考）
 ```
 
-## 发布到 GitHub Pages
+## 发布到 Vercel
 
 日常更新只需要：
 
@@ -131,39 +131,36 @@ git commit -m "更新博客内容"
 git push
 ```
 
-推送到 `main` 分支后，[GitHub Actions](https://github.com/LJTHCX/qingya-blog/actions) 会自动：
+当前 Vercel 项目为 `qingya-blog`，已关联 GitHub 仓库 `LJTHCX/qingya-blog` 的 `main` 分支。推送到 `main` 后，Vercel 会自动：
 
-1. 安装 pnpm 与 Node.js 22；
-2. 按 `pnpm-lock.yaml` 安装依赖；
-3. 运行 `pnpm run build`（包含 Pagefind 搜索索引）；
-4. 将 `dist/` 发布到 GitHub Pages。
+1. 读取 [vercel.json](./vercel.json) 中的 `installCommand`、`buildCommand` 与 `outputDirectory`；
+2. 安装依赖并运行 `pnpm build`（包含 Pagefind 搜索索引）；
+3. 将 `dist/` 作为纯静态文件发布到 Vercel Edge Network。
 
-通常需要几分钟。原有 Firefly 仓库中的 `deploy.yml`（推送到 `pages` 分支）和 `build.yml` 没有复制到本仓库，避免与当前 Pages 配置冲突。
+也可以在本机使用 Vercel CLI 部署：`vercel --prod`。Vercel 会为每次提交生成不可变的部署版本，并可将自定义域名绑定到生产部署。
 
-## 自定义域名 www.noz.xyz
+推送到 `main` 后，原有的 [GitHub Actions](https://github.com/LJTHCX/qingya-blog/actions) 仍会构建并发布一份 GitHub Pages 备用站点。
 
-这是一个纯静态站点：Astro 在构建时生成 `dist/` 目录，不运行数据库或应用服务器。GitHub Pages 的发布来源为 GitHub Actions。
+## 自定义域名 7a7a68.xyz
 
-仓库内已经完成的自定义域名配置：
+这是一个纯静态站点：Astro 在构建时生成 `dist/` 目录，不运行数据库或应用服务器。主站运行在 Vercel，域名通过 **Spaceship** 注册并管理，DNS 记录指向 Vercel。
 
-- `public/CNAME` 内容为 `www.noz.xyz`，构建时会复制到 `dist/CNAME`；
-- `src/config/siteConfig.ts` 中的 `site_url` 为 `https://www.noz.xyz/`；
+- `src/config/siteConfig.ts` 中的 `site_url` 为 `https://7a7a68.xyz/`；
 - `src/config/sitePath.ts` 中的 `BASE_PATH` 为 `"/"`；
-- GitHub 仓库的 Pages 自定义域名已设为 `www.noz.xyz`；强制 HTTPS 需要在 DNS 解析生效、TLS 证书签发后再启用。
+- `public/robots.txt` 中的 Sitemap 指向 `https://7a7a68.xyz/sitemap-index.xml`；
+- Vercel 项目关联域名 `7a7a68.xyz`，并同时配置 `www.7a7a68.xyz`；
+- `public/CNAME` 与 GitHub Pages 的自定义域名 `www.noz.xyz` 仅属于旧备用部署，不影响 Vercel 主站。
 
-### DNS 需要如何设置
+### DNS 设置
 
-域名解析必须在域名服务商（当前为 GoDaddy / Afternic DNS）的控制面板中修改，代码仓库无法修改外部 DNS。推荐仅使用 `www` 子域名时，添加以下记录：
+域名注册商为 Spaceship。请以 Vercel 项目 **Domains** 页面给出的记录为准。通常添加：
 
 | 类型 | 主机记录 / 名称 | 记录值 |
 | --- | --- | --- |
-| CNAME | `www` | `ljthcx.github.io` |
+| A | `@`（`7a7a68.xyz`） | Vercel 推荐的 A 记录地址 |
+| CNAME | `www` | Vercel 推荐的 CNAME 目标 |
 
-如果希望 `noz.xyz` 主域名也访问，可以额外配置 GitHub Pages 的 apex A 记录（`185.199.108.153`、`185.199.109.153`、`185.199.110.153`、`185.199.111.153`）或使用服务商支持的 ALIAS/ANAME；之后在 Pages 中把主域名也加入自定义域名以完成 HTTPS 证书签发。只访问 `www.noz.xyz` 时只需要上面一条 `CNAME`。
-
-> 如果域名当前仍使用 Afternic 的名称服务器或停放记录，需要先在 GoDaddy 域名管理页面关闭停放、改用可编辑的 DNS 服务，再添加 `www` 的 CNAME 记录。DNS 变更全球生效通常需要几分钟到数小时；生效后 GitHub Pages 会自动签发 HTTPS 证书。
->
-> 在 DNS 生效前，`https://ljthcx.github.io/qingya-blog/` 会重定向到尚未接入本站的自定义域名，因此远程页面暂时无法正常访问；本地预览 `pnpm dev` 不受影响。
+Vercel 会自动为已验证的域名签发并续期 HTTPS 证书。DNS 修改的全球生效时间通常为几分钟到数小时。
 
 ### 如果以后换站点地址
 
@@ -171,8 +168,8 @@ git push
 
 - `src/config/siteConfig.ts` 中的 `site_url`；
 - `src/config/sitePath.ts` 中的 `BASE_PATH`（自定义域名使用 `"/"`；部署在账号的项目子路径时改为对应子路径）；
-- `public/CNAME` 和 GitHub 仓库的 Pages 自定义域名设置；
-- 域名服务商的 DNS 记录。
+- Vercel 项目的域名绑定与 HTTPS 设置；
+- 域名服务商 Spaceship 的 DNS 记录（`public/CNAME` 和 GitHub Pages 域名仅用于备用站）。
 
 然后重新构建并推送。
 

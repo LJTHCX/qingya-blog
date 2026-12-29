@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.noz.xyz/sitemap-index.xml
+Sitemap: https://7a7a68.xyz/sitemap-index.xml

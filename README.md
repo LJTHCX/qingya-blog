@@ -160,7 +160,7 @@ git push
 - `GET /api/stats` 返回公开的汇总数据，不包含访客标识。
 - 记录逻辑位于 `lib/visits-core.js`、`lib/visits-store.js`、`lib/visits-http.js`，两个 Vercel Functions 入口是 `api/track.js` 与 `api/stats.js`。
 - 存储：Vercel 原生 **Blob** 私有存储 `qingya-blog-visits`（区域 `iad1`），数据文件为 `stats/visits.json`。项目通过 OIDC（`BLOB_STORE_ID` + 自动轮换的 `VERCEL_OIDC_TOKEN`）访问，不需要长期 `BLOB_READ_WRITE_TOKEN`。
-- 所有计数保存在同一个 JSON 中，通过 Vercel Blob 的 ETag 条件写入（`ifMatch`）做乐观并发控制；冲突时重新读取后重试，降低并发浏览丢计数的风险。
+- 所有计数保存在同一个 JSON 中，通过 Vercel Blob 的 ETag 条件写入（`ifMatch`）做乐观并发控制；写入前用 `head()` 获取强 ETag（私有下载响应的 ETag 可能是弱 ETag，不能用于 `If-Match`），冲突时重新读取后重试，避免并发浏览丢计数。
 
 ### 统计口径与隐私
 

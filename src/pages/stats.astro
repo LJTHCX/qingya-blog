@@ -1,21 +1,21 @@
 ---
-import { getCollection } from "astro:content";
 import { Icon } from "astro-icon/components";
-import readingTime from "reading-time";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { getCategoryList, getSortedPosts, getTagList } from "@/utils/content-utils";
+import { countPostWords } from "@/utils/word-count-utils";
 
 const title = "访问统计";
 const description = "记录每一次相遇，把散落的浏览汇聚成温暖的数字。";
 
 // Blog archive numbers are computed at build time from the same collection
 // that powers the rest of the site.
-const posts = await getCollection("posts", ({ data }) => (import.meta.env.PROD ? data.draft !== true : true));
+const posts = await getSortedPosts();
+const categories = await getCategoryList();
+const tags = await getTagList();
 const postCount = posts.length;
-const categoryCount = new Set(posts.map((post) => post.data.category).filter(Boolean)).size;
-const tagCount = new Set(posts.flatMap((post) => post.data.tags ?? [])).size;
-const totalWords = posts.reduce((sum, post) => sum + (post.body ? readingTime(post.body).words : 0), 0);
-const wordsLabel =
-	totalWords >= 10000 ? `${(totalWords / 10000).toFixed(1)} 万` : Math.round(totalWords).toLocaleString("zh-CN");
+const categoryCount = categories.length;
+const tagCount = tags.length;
+const totalWords = posts.reduce((sum, post) => sum + countPostWords(post.body), 0);
 ---
 
 <MainGridLayout title={title} description={description}>
@@ -75,9 +75,9 @@ const wordsLabel =
             </dd>
           </div>
           <div>
-            <dt class="text-xs text-neutral-500 dark:text-neutral-400">字数</dt>
+            <dt class="text-xs text-neutral-500 dark:text-neutral-400">总字数</dt>
             <dd class="mt-0.5 text-lg font-bold tabular-nums text-neutral-800 dark:text-neutral-100 sm:text-xl">
-              {wordsLabel}<span class="ml-0.5 text-xs font-normal text-neutral-400 dark:text-neutral-500">字</span>
+              {totalWords.toLocaleString("zh-CN")}<span class="ml-0.5 text-xs font-normal text-neutral-400 dark:text-neutral-500">字</span>
             </dd>
           </div>
         </dl>

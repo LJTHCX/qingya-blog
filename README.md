@@ -3,6 +3,8 @@
 这是我的个人静态博客，基于原有的 [LJTHCX/Firefly](https://github.com/LJTHCX/Firefly) 仓库改造。当前主站通过 **Vercel** 部署，并使用自定义域名 `7a7a68.xyz` 访问；GitHub Pages 配置保留为备用发布方式。
 
 - **正式访问地址：** <https://7a7a68.xyz/>
+- **Vercel 项目：** <https://vercel.com/ljthcxs-projects/qingya-blog>
+- **Vercel 默认域名：** <https://qingya-blog.vercel.app/>
 - **GitHub Pages 备用源站：** <https://ljthcx.github.io/qingya-blog/>
 - **当前仓库：** <https://github.com/LJTHCX/qingya-blog>
 - **主题上游：** [CuteLeaf/Firefly](https://github.com/CuteLeaf/Firefly)（MIT License，见 [LICENSE](./LICENSE)）
@@ -153,14 +155,15 @@ git push
 
 ### DNS 设置
 
-域名注册商为 Spaceship。请以 Vercel 项目 **Domains** 页面给出的记录为准。通常添加：
+域名注册商为 Spaceship，名称服务器已切换到 `launch1.spaceship.net` 与 `launch2.spaceship.net`。当前 DNS 记录为：
 
 | 类型 | 主机记录 / 名称 | 记录值 |
 | --- | --- | --- |
-| A | `@`（`7a7a68.xyz`） | Vercel 推荐的 A 记录地址 |
-| CNAME | `www` | Vercel 推荐的 CNAME 目标 |
+| A | `@`（`7a7a68.xyz`） | `216.198.79.65` |
+| A | `@`（`7a7a68.xyz`） | `64.29.17.65` |
+| CNAME | `www` | `63eae9e83996a116.vercel-dns-017.com` |
 
-Vercel 会自动为已验证的域名签发并续期 HTTPS 证书。DNS 修改的全球生效时间通常为几分钟到数小时。
+`216.198.79.65` 与 `64.29.17.65` 是新 Vercel 项目 DNS 目标解析出的两个 IPv4 地址。Vercel 会自动为已验证的域名签发并续期 HTTPS 证书。DNS 修改的全球生效时间通常为几分钟到数小时；更换名称服务器时，最长可能需要 24–48 小时。
 
 ### 如果以后换站点地址
 

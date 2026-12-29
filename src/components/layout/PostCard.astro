@@ -46,7 +46,9 @@ const className = Astro.props.class;
 // 处理随机图：如果image为"api"，则从配置的API获取随机图
 const processedImage = processCoverImageSync(image, entry.id);
 const apiUrls = getApiUrlList(image, entry.id);
+const showCover = siteConfig.postListLayout.showCover !== false;
 const hasCover =
+	showCover &&
 	processedImage !== undefined &&
 	processedImage !== null &&
 	processedImage !== "";
@@ -81,7 +83,7 @@ const descriptionText = description || remarkPluginFrontmatter.excerpt || "";
       "post-card-content",
       "pl-4 md:pl-9 pr-4 md:pr-2 pt-4 md:pt-7 pb-4 md:pb-7 relative flex flex-col h-full",
       {
-        "w-full md:w-[calc(100%-52px-12px)]": !hasCover,
+        "w-full": !hasCover,
         "w-full md:w-[calc(100%-var(--coverWidth)-1.5rem)]": hasCover,
       },
     ]}
@@ -128,30 +130,50 @@ const descriptionText = description || remarkPluginFrontmatter.excerpt || "";
       {descriptionText}
     </div>
 
-    <!-- tags -->
-    {
-      showTags && (
-        <div class="text-sm text-black/30 dark:text-white/30 flex flex-wrap gap-2 transition stats pt-3">
-          {tags &&
-            tags.length > 0 &&
-            tags.map((tag, _i) => (
-              <a
-                href={getTagUrl(tag)}
-                aria-label={`View all posts with the ${tag.trim()} tag`}
-                class="btn-regular h-6 text-xs px-2 py-1 rounded-md
-                         transition-all duration-200 hover:scale-105 active:scale-95"
-              >
-                #{tag.trim()}
-              </a>
-            ))}
-          {!(tags && tags.length > 0) && (
-            <span class="text-(--content-meta) text-xs">
-              #{i18n(I18nKey.noTags)}
-            </span>
-          )}
-        </div>
-      )
-    }
+    <!-- tags and read-more arrow -->
+    <div
+      class:list={[
+        "post-card-footer transition",
+        !hasCover
+          ? `flex items-end gap-4 mt-auto pt-4 ${showTags ? "justify-between" : "justify-end"}`
+          : "",
+      ]}
+    >
+      {
+        showTags && (
+          <div class:list={["post-card-tags stats text-sm text-black/30 dark:text-white/30 flex flex-wrap gap-2 transition", hasCover ? "pt-3" : ""]}>
+            {tags &&
+              tags.length > 0 &&
+              tags.map((tag, _i) => (
+                <a
+                  href={getTagUrl(tag)}
+                  aria-label={`View all posts with the ${tag.trim()} tag`}
+                  class="btn-regular h-6 text-xs px-2 py-1 rounded-md
+                           transition-all duration-200 hover:scale-105 active:scale-95"
+                >
+                  #{tag.trim()}
+                </a>
+              ))}
+            {!(tags && tags.length > 0) && (
+              <span class="text-(--content-meta) text-xs">
+                #{i18n(I18nKey.noTags)}
+              </span>
+            )}
+          </div>
+        )
+      }
+      {
+        !hasCover && (
+          <a
+            href={url}
+            aria-label={`阅读《${title}》`}
+            class="post-card-enter-btn post-card-open inline-flex shrink-0 items-center justify-center w-9 h-9 rounded-full bg-(--btn-regular-bg) text-(--primary) hover:bg-(--primary) hover:text-white active:scale-95"
+          >
+            <Icon name="material-symbols:chevron-right-rounded" class="text-2xl" />
+          </a>
+        )
+      }
+    </div>
   </div>
   {
     hasCover && (
@@ -187,25 +209,6 @@ const descriptionText = description || remarkPluginFrontmatter.excerpt || "";
     )
   }
 
-  {
-    !hasCover && (
-      <a
-        href={url}
-        aria-label={title}
-        class:list={[
-          "post-card-enter-btn",
-          "flex btn-regular w-13",
-          "absolute right-3 top-3 bottom-3 rounded-xl bg-(--enter-btn-bg)",
-          "hover:bg-(--enter-btn-bg-hover) active:bg-(--enter-btn-bg-active) active:scale-95",
-        ]}
-      >
-        <Icon
-          name="material-symbols:chevron-right-rounded"
-          class="transition text-(--primary) text-4xl mx-auto"
-        />
-      </a>
-    )
-  }
 </div>
 
 <style define:vars={{ coverWidth, descriptionClampLines }}>
@@ -215,6 +218,71 @@ const descriptionText = description || remarkPluginFrontmatter.excerpt || "";
     overflow: hidden;
     -webkit-line-clamp: var(--descriptionClampLines);
     line-clamp: var(--descriptionClampLines);
+  }
+
+  /* === Coverless text card layout === */
+  .post-card-wrapper.no-cover {
+    position: relative;
+  }
+
+  .post-card-wrapper.no-cover .post-card-content {
+    width: 100%;
+    height: auto;
+    padding: 1.35rem 1.25rem 1.2rem;
+  }
+
+  .post-card-wrapper.no-cover .post-card-title {
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .post-card-wrapper.no-cover .description {
+    line-height: 1.85;
+    max-width: 54rem;
+  }
+
+  .post-card-wrapper.no-cover .post-card-footer {
+    width: 100%;
+  }
+
+  .post-card-wrapper.no-cover.pinned {
+    background: linear-gradient(
+      115deg,
+      color-mix(in srgb, var(--primary) 9%, var(--card-bg)) 0%,
+      var(--card-bg) 58%
+    );
+  }
+
+  .post-card-open {
+    transition:
+      transform 0.25s ease,
+      background-color 0.25s ease,
+      color 0.25s ease;
+  }
+
+  .post-card-open:hover {
+    transform: translateX(2px);
+  }
+
+  /* On tablet/mobile the read-more button moves to the top-right corner,
+     away from the fixed bottom-right floating controls. */
+  @media (max-width: 1279px) {
+    .post-card-wrapper.no-cover .post-card-title {
+      padding-right: 2.75rem;
+    }
+
+    .post-card-wrapper.no-cover .post-card-open {
+      position: absolute;
+      top: 1.4rem;
+      right: 1.15rem;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .post-card-wrapper.no-cover .post-card-open {
+      top: 1.15rem;
+      right: 1.15rem;
+    }
   }
 
   /* === List Mode Mobile Styles === */
@@ -253,7 +321,8 @@ const descriptionText = description || remarkPluginFrontmatter.excerpt || "";
   }
 
   :global(.list-mode) .no-cover .post-card-content {
-    width: calc(100% - 52px - 12px) !important;
+    width: 100% !important;
+    padding: 1.15rem 1.15rem 1.05rem !important;
   }
 
   :global(.list-mode) .post-card-enter-btn {
@@ -309,7 +378,8 @@ const descriptionText = description || remarkPluginFrontmatter.excerpt || "";
     }
 
     :global(.list-mode) .no-cover .post-card-content {
-      width: calc(100% - 52px - 12px) !important;
+      width: 100% !important;
+      padding: 1.55rem 2.1rem 1.5rem 2.25rem !important;
     }
 
     :global(.list-mode) .post-card-enter-btn {
@@ -348,7 +418,7 @@ const descriptionText = description || remarkPluginFrontmatter.excerpt || "";
   }
 
   :global(.grid-mode) .stats {
-    margin-top: auto !important;
+    margin-top: 0 !important;
   }
 
   :global(.grid-mode) .has-cover .post-card-content {
@@ -359,7 +429,8 @@ const descriptionText = description || remarkPluginFrontmatter.excerpt || "";
   }
 
   :global(.grid-mode) .no-cover .post-card-content {
-    width: calc(100% - 52px - 12px) !important;
+    width: 100% !important;
+    padding: 1.4rem 1.35rem 1.25rem !important;
   }
 
   :global(.grid-mode) .post-card-enter-btn {

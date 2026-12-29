@@ -148,6 +148,8 @@ export const siteConfig: SiteConfig = {
 		defaultMode: "list",
 		// 移动端默认布局模式，不设置则跟随 defaultMode
 		mobileDefaultMode: "list",
+		// 首页文章卡片不显示封面，采用纯文字排版；文章详情页的封面不受影响
+		showCover: false,
 		// 是否在文章列表中显示标签
 		showTags: true,
 		// 文章简介显示行数，设为 0 则不截断

@@ -190,6 +190,10 @@ export default defineConfig({
 				if (pathname === "/gallery/" && !siteConfig.pages.gallery) {
 					return false;
 				}
+				// 访问统计页不进入 sitemap，同时通过 noindex 避免被搜索引擎收录
+				if (pathname === "/stats/") {
+					return false;
+				}
 
 				return true;
 			},

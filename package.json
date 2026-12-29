@@ -13,6 +13,7 @@
     "new-post": "node scripts/new-post.js",
     "format": "biome format --write ./src",
     "lint": "biome check --write ./src",
+    "test:visits": "node --test tests/visits-core.test.mjs tests/visits-store.test.mjs tests/visits-http.test.mjs",
     "preinstall": "npx only-allow pnpm",
     "icons": "node scripts/generate-icons.js"
   },
@@ -38,6 +39,7 @@
     "@iconify/utils": "^3.1.0",
     "@swup/astro": "^1.8.0",
     "@tailwindcss/typography": "^0.5.16",
+    "@vercel/blob": "^3.0.1",
     "astro": "6.1.9",
     "astro-expressive-code": "^0.41.7",
     "astro-icon": "^1.1.5",

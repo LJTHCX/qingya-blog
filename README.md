@@ -94,6 +94,7 @@ draft: false
 | 音乐播放器（当前为本地音乐） | [musicConfig.ts](./src/config/musicConfig.ts) |
 | 评论系统（当前 `none`，未启用） | [commentConfig.ts](./src/config/commentConfig.ts) |
 | 相册（当前原配置已开启页面，但未添加相册） | [galleryConfig.ts](./src/config/galleryConfig.ts) |
+| 访问统计（计数域名、存储键、排除页面） | [visitStatsConfig.ts](./src/config/visitStatsConfig.ts) |
 | 站点部署根路径（自定义域名时保持 `"/"`） | [sitePath.ts](./src/config/sitePath.ts) |
 | GitHub Pages 备用域名声明 | [public/CNAME](./public/CNAME) |
 
@@ -110,8 +111,12 @@ draft: false
 │  ├─ components/         主题组件
 │  ├─ layouts/            页面布局
 │  ├─ pages/              路由页面
+│  ├─ scripts/            访问统计追踪与统计页前端脚本
 │  ├─ styles/             主题样式
 │  └─ assets/             参与优化的图片资源
+├─ api/                   Vercel Functions（/api/track、/api/stats）
+├─ lib/                   访问统计核心、Blob 存储与请求处理
+├─ tests/                 访问统计单元测试（node --test）
 ├─ public/                壁纸、音乐、Live2D、字体等原样复制的静态资源
 ├─ scripts/               图标生成与新建文章脚本
 ├─ docs/                  上游 Firefly 多语言说明与截图
@@ -137,15 +142,53 @@ git push
 
 1. 读取 [vercel.json](./vercel.json) 中的 `installCommand`、`buildCommand` 与 `outputDirectory`；
 2. 安装依赖并运行 `pnpm build`（包含 Pagefind 搜索索引）；
-3. 将 `dist/` 作为纯静态文件发布到 Vercel Edge Network。
+3. 将 `dist/` 作为静态文件发布到 Vercel Edge Network，并把 `api/` 下的两个文件部署为 Vercel Functions。
 
 也可以在本机使用 Vercel CLI 部署：`vercel --prod`。Vercel 会为每次提交生成不可变的部署版本，并可将自定义域名绑定到生产部署。
 
 推送到 `main` 后，原有的 [GitHub Actions](https://github.com/LJTHCX/qingya-blog/actions) 仍会构建并发布一份 GitHub Pages 备用站点。
 
+## 访问统计
+
+顶部导航的「我的」下拉菜单中已加入「访问统计」（与「相册」同级），页面地址为 `/stats/`。手机上从菜单按钮打开「我的」也能看到该入口。
+
+页面展示全站浏览量、独立访客、今日浏览量、今日访客、近 7 天浏览趋势、热门页面前 10 名，以及构建时统计的博客档案（文章、分类、标签、字数）。
+
+### 数据如何记录
+
+- 浏览记录由 `src/scripts/pageviews.ts` 随 `src/layouts/Layout.astro` 加载，在所有公开页面发送到 `POST /api/track`；站内 Swup 跳转时监听 `astro:page-load`，每次页面呈现只记一次。
+- `GET /api/stats` 返回公开的汇总数据，不包含访客标识。
+- 记录逻辑位于 `lib/visits-core.js`、`lib/visits-store.js`、`lib/visits-http.js`，两个 Vercel Functions 入口是 `api/track.js` 与 `api/stats.js`。
+- 存储：Vercel 原生 **Blob** 私有存储 `qingya-blog-visits`（区域 `iad1`），数据文件为 `stats/visits.json`。项目通过 OIDC（`BLOB_STORE_ID` + 自动轮换的 `VERCEL_OIDC_TOKEN`）访问，不需要长期 `BLOB_READ_WRITE_TOKEN`。
+- 所有计数保存在同一个 JSON 中，通过 Vercel Blob 的 ETag 条件写入（`ifMatch`）做乐观并发控制；冲突时重新读取后重试，降低并发浏览丢计数的风险。
+
+### 统计口径与隐私
+
+- 只统计在正式域名 `7a7a68.xyz`、`www.7a7a68.xyz` 和 `qingya-blog.vercel.app` 上打开、启用了 JavaScript 的公开页面；本地开发、Vercel 预览部署和其他域名不计数。`/stats/`、404 页面、接口与静态资源被排除。
+- 每次页面呈现（含刷新、站内跳转）计为一次浏览。独立访客通过 `localStorage` 中随机的匿名标识（键 `firefly-visits-visitor-id`）去重；服务端只保存它的截断 SHA-256 哈希。清除站点数据或换浏览器会被视为新访客。
+- 今日数据按北京时间（`Asia/Shanghai`，UTC+8）自然日计算，每天零点重置。
+- 不保存原始 IP 或 User-Agent（UA 仅在内存中用于过滤常见爬虫）；不加载第三方统计脚本；统计接口响应均设置 `Cache-Control: no-store`。
+- 存储上限：最多保留 20,000 个匿名访客哈希、500 个页面与 30 天趋势；达到上限后不再为新的访客或页面增加去重记录，但浏览量仍会累计。
+
+### 配额与维护
+
+- Vercel Hobby 方案的 Blob 每月包含 1 GB 存储、10,000 次简单操作、2,000 次高级操作和 10 GB 数据传输，额度与项目内其他服务共享。每次记录浏览通常消耗 1 次读取（简单操作）和 1 次写入（高级操作）；打开统计页还会读取一次。如果访问量较大，请留意 Vercel 用量页面；超出 Hobby 额度后 Blob 会暂停访问，不会产生超额费用。
+- 重置统计：在 Vercel 项目的 **Storage → qingya-blog-visits → Manage Blobs** 中删除 `stats/visits.json`。下一位访客访问时文件会自动以空数据重建。
+- 允许计数的主机名、API 基础路径、本地存储键与排除页面在 `src/config/visitStatsConfig.ts` 中配置。修改允许的主机名时，请同步检查 `lib/visits-core.js` 中的路径排除规则。
+
+### 本地测试
+
+```powershell
+pnpm test:visits    # 访问去重、日期轮换、请求校验、ETag 并发重试等单元测试
+pnpm run build      # 构建静态页面与 Pagefind 索引
+pnpm exec astro check
+```
+
+本地 `pnpm dev` 或 `pnpm preview` 打开 `/stats/` 时会提示统计仅在正式域名启用；本地不会发送计数请求，也不会读取线上统计。上线后的计数与并发写入测试通过推送到 `main` 触发 Vercel 部署后验证。
+
 ## 自定义域名 7a7a68.xyz
 
-这是一个纯静态站点：Astro 在构建时生成 `dist/` 目录，不运行数据库或应用服务器。主站运行在 Vercel，域名通过 **Spaceship** 注册并管理，DNS 记录指向 Vercel。
+站点页面仍是静态构建：Astro 在构建时生成 `dist/` 目录；只有访问统计使用两个 Vercel Functions（`/api/stats`、`/api/track`），数据保存在 Vercel Blob 私有存储，不运行自建数据库或应用服务器。主站运行在 Vercel，域名通过 **Spaceship** 注册并管理，DNS 记录指向 Vercel。
 
 - `src/config/siteConfig.ts` 中的 `site_url` 为 `https://7a7a68.xyz/`；
 - `src/config/sitePath.ts` 中的 `BASE_PATH` 为 `"/"`；

@@ -1,0 +1,308 @@
+---
+import { getCollection } from "astro:content";
+import { Icon } from "astro-icon/components";
+import readingTime from "reading-time";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+
+const title = "访问统计";
+const description = "记录每一次相遇，把散落的浏览汇聚成温暖的数字。";
+
+// Blog archive numbers are computed at build time from the same collection
+// that powers the rest of the site.
+const posts = await getCollection("posts", ({ data }) => (import.meta.env.PROD ? data.draft !== true : true));
+const postCount = posts.length;
+const categoryCount = new Set(posts.map((post) => post.data.category).filter(Boolean)).size;
+const tagCount = new Set(posts.flatMap((post) => post.data.tags ?? [])).size;
+const totalWords = posts.reduce((sum, post) => sum + (post.body ? readingTime(post.body).words : 0), 0);
+const wordsLabel =
+	totalWords >= 10000 ? `${(totalWords / 10000).toFixed(1)} 万` : Math.round(totalWords).toLocaleString("zh-CN");
+---
+
+<MainGridLayout title={title} description={description}>
+  <Fragment slot="head">
+    <meta name="robots" content="noindex, follow" />
+  </Fragment>
+
+  <div class="space-y-4" data-pagefind-ignore data-visits-exclude>
+    <!-- Hero -->
+    <section class="card-base relative px-6 py-7 md:px-9 md:py-8">
+      <div
+        class="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-(--primary) opacity-10 blur-3xl"
+        aria-hidden="true"
+      >
+      </div>
+      <div
+        class="pointer-events-none absolute -bottom-28 left-1/3 h-56 w-56 rounded-full bg-(--primary) opacity-[0.06] blur-3xl"
+        aria-hidden="true"
+      >
+      </div>
+
+      <div class="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div class="min-w-0">
+          <div class="mb-3 flex items-center gap-3">
+            <div
+              class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-(--primary) text-white shadow-lg dark:text-black/70"
+            >
+              <Icon name="material-symbols:bar-chart-rounded" class="text-[1.7rem]" />
+            </div>
+            <h2 class="text-3xl font-bold text-neutral-900 dark:text-neutral-100">{title}</h2>
+          </div>
+          <p class="max-w-xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
+            {description}
+          </p>
+        </div>
+
+        <dl
+          class="grid shrink-0 grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4"
+          aria-label="博客档案"
+        >
+          <div>
+            <dt class="text-xs text-neutral-500 dark:text-neutral-400">文章</dt>
+            <dd class="mt-0.5 text-lg font-bold tabular-nums text-neutral-800 dark:text-neutral-100 sm:text-xl">
+              {postCount}<span class="ml-0.5 text-xs font-normal text-neutral-400 dark:text-neutral-500">篇</span>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs text-neutral-500 dark:text-neutral-400">分类</dt>
+            <dd class="mt-0.5 text-lg font-bold tabular-nums text-neutral-800 dark:text-neutral-100 sm:text-xl">
+              {categoryCount}<span class="ml-0.5 text-xs font-normal text-neutral-400 dark:text-neutral-500">个</span>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs text-neutral-500 dark:text-neutral-400">标签</dt>
+            <dd class="mt-0.5 text-lg font-bold tabular-nums text-neutral-800 dark:text-neutral-100 sm:text-xl">
+              {tagCount}<span class="ml-0.5 text-xs font-normal text-neutral-400 dark:text-neutral-500">个</span>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs text-neutral-500 dark:text-neutral-400">字数</dt>
+            <dd class="mt-0.5 text-lg font-bold tabular-nums text-neutral-800 dark:text-neutral-100 sm:text-xl">
+              {wordsLabel}<span class="ml-0.5 text-xs font-normal text-neutral-400 dark:text-neutral-500">字</span>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- Live statistics, loaded from /api/stats -->
+    <div data-visits-panel>
+      <section
+        data-visits-loading
+        class="card-base flex flex-col items-center justify-center gap-3 px-6 py-16 text-neutral-500 dark:text-neutral-400"
+        role="status"
+        aria-live="polite"
+      >
+        <span
+          class="h-8 w-8 animate-spin rounded-full border-2 border-(--btn-regular-bg) border-t-(--primary)"
+          aria-hidden="true"
+        ></span>
+        <p class="text-sm">正在加载访问数据…</p>
+      </section>
+
+      <section data-visits-error hidden class="card-base px-6 py-12 text-center">
+        <div
+          class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-(--btn-regular-bg) text-(--primary)"
+        >
+          <Icon name="material-symbols:info-rounded" class="text-[1.9rem]" />
+        </div>
+        <h3 class="mb-2 text-lg font-bold text-neutral-800 dark:text-neutral-100">暂时无法显示统计数据</h3>
+        <p
+          data-visits-error-message
+          class="mx-auto mb-5 max-w-md text-sm leading-relaxed text-neutral-500 dark:text-neutral-400"
+        >
+          访问数据暂时无法加载，请稍后再试。
+        </p>
+        <button
+          type="button"
+          data-visits-retry
+          class="inline-flex items-center gap-2 rounded-lg bg-(--primary) px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-(--primary)/90 active:scale-95 disabled:cursor-wait disabled:opacity-60 dark:text-black/70"
+        >
+          <Icon name="material-symbols:refresh-rounded" class="text-[1.1rem]" />
+          重新加载
+        </button>
+      </section>
+
+      <noscript>
+        <div class="card-base px-6 py-10 text-center text-sm leading-relaxed text-neutral-500 dark:text-neutral-400">
+          访问统计需要启用 JavaScript 才能加载，请启用后刷新页面。
+        </div>
+      </noscript>
+
+      <div data-visits-content hidden class="space-y-4">
+        <!-- Key metrics -->
+        <section aria-label="访问数据概览" class="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
+          <article class="card-base relative p-4 sm:p-5 md:p-6">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-medium text-neutral-500 dark:text-neutral-400 sm:text-sm">全站浏览量</p>
+              <span
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-(--primary)/10 text-(--primary)"
+              >
+                <Icon name="material-symbols:visibility-rounded" class="text-[1.35rem]" />
+              </span>
+            </div>
+            <p
+              class="mt-3 text-2xl font-bold leading-none tracking-tight text-neutral-900 tabular-nums dark:text-neutral-100 sm:text-3xl"
+              data-stat="totalViews"
+            >
+              —
+            </p>
+            <p class="mt-2 text-[11px] text-neutral-400 dark:text-neutral-500 sm:text-xs">累计页面浏览次数</p>
+          </article>
+
+          <article class="card-base relative p-4 sm:p-5 md:p-6">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-medium text-neutral-500 dark:text-neutral-400 sm:text-sm">独立访客</p>
+              <span
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-(--primary)/10 text-(--primary)"
+              >
+                <Icon name="material-symbols:group-rounded" class="text-[1.35rem]" />
+              </span>
+            </div>
+            <p
+              class="mt-3 text-2xl font-bold leading-none tracking-tight text-neutral-900 tabular-nums dark:text-neutral-100 sm:text-3xl"
+              data-stat="totalVisitors"
+            >
+              —
+            </p>
+            <p class="mt-2 text-[11px] text-neutral-400 dark:text-neutral-500 sm:text-xs">按匿名访客标识去重</p>
+          </article>
+
+          <article class="card-base relative p-4 sm:p-5 md:p-6">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-medium text-neutral-500 dark:text-neutral-400 sm:text-sm">今日浏览量</p>
+              <span
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-(--primary)/10 text-(--primary)"
+              >
+                <Icon name="material-symbols:today-rounded" class="text-[1.35rem]" />
+              </span>
+            </div>
+            <p
+              class="mt-3 text-2xl font-bold leading-none tracking-tight text-neutral-900 tabular-nums dark:text-neutral-100 sm:text-3xl"
+              data-stat="todayViews"
+            >
+              —
+            </p>
+            <p class="mt-2 text-[11px] text-neutral-400 dark:text-neutral-500 sm:text-xs">
+              北京时间 · <span data-visits-today-date>—</span>
+            </p>
+          </article>
+
+          <article class="card-base relative p-4 sm:p-5 md:p-6">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-medium text-neutral-500 dark:text-neutral-400 sm:text-sm">今日访客</p>
+              <span
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-(--primary)/10 text-(--primary)"
+              >
+                <Icon name="material-symbols:person-rounded" class="text-[1.35rem]" />
+              </span>
+            </div>
+            <p
+              class="mt-3 text-2xl font-bold leading-none tracking-tight text-neutral-900 tabular-nums dark:text-neutral-100 sm:text-3xl"
+              data-stat="todayVisitors"
+            >
+              —
+            </p>
+            <p class="mt-2 text-[11px] text-neutral-400 dark:text-neutral-500 sm:text-xs">今日去重后的访客数</p>
+          </article>
+        </section>
+
+        <!-- 7-day trend -->
+        <section class="card-base p-5 md:p-6">
+          <div class="mb-4 flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-(--primary)/10 text-(--primary)"
+              >
+                <Icon name="material-symbols:trending-up-rounded" class="text-[1.35rem]" />
+              </span>
+              <div>
+                <h3 class="text-base font-bold text-neutral-800 dark:text-neutral-100">近 7 天浏览趋势</h3>
+                <p class="mt-0.5 text-xs text-neutral-400 dark:text-neutral-500">页面浏览量 · 悬停查看访客数</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              data-visits-refresh
+              aria-label="刷新统计数据"
+              class="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-(--btn-regular-bg) px-2.5 text-xs font-medium text-(--btn-content) transition-colors hover:bg-(--btn-regular-bg-hover) disabled:cursor-wait disabled:opacity-50 sm:px-3"
+            >
+              <Icon name="material-symbols:refresh-rounded" class="text-[1.05rem]" />
+              <span class="hidden sm:inline">刷新</span>
+            </button>
+          </div>
+
+          <div data-visits-trend class="mx-auto min-h-44 w-full max-w-2xl"></div>
+
+          <div
+            class="mx-auto mt-5 flex max-w-2xl items-center justify-between gap-3 rounded-xl bg-(--btn-regular-bg) px-4 py-3"
+          >
+            <span class="text-xs text-neutral-500 dark:text-neutral-400">近 7 天浏览总量</span>
+            <span class="text-sm font-bold tabular-nums text-neutral-800 dark:text-neutral-100">
+              <span data-visits-week-views>—</span> 次
+            </span>
+          </div>
+        </section>
+
+        <!-- Popular pages -->
+        <section class="card-base p-5 md:p-6">
+          <div class="mb-3 flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-(--primary)/10 text-(--primary)"
+              >
+                <Icon name="material-symbols:local-fire-department-rounded" class="text-[1.35rem]" />
+              </span>
+              <div>
+                <h3 class="text-base font-bold text-neutral-800 dark:text-neutral-100">热门页面</h3>
+                <p class="mt-0.5 text-xs text-neutral-400 dark:text-neutral-500">按累计浏览量排序 · 展示前 10 名</p>
+              </div>
+            </div>
+          </div>
+          <ol data-visits-pages class="mt-2 grid grid-cols-1 gap-x-6 lg:grid-cols-2"></ol>
+        </section>
+
+        <!-- Notes -->
+        <section class="card-base p-5 md:p-6">
+          <div class="flex items-center gap-3">
+            <span
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-(--primary)/10 text-(--primary)"
+            >
+              <Icon name="material-symbols:info-rounded" class="text-[1.35rem]" />
+            </span>
+            <h3 class="text-base font-bold text-neutral-800 dark:text-neutral-100">关于这些数字</h3>
+          </div>
+          <ul class="mt-4 space-y-2.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+            <li class="flex gap-2.5">
+              <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-(--primary)" aria-hidden="true"></span>
+              <span>仅统计公开页面；统计页、接口、静态资源和 404 页面不计入，且需要浏览器启用 JavaScript。</span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-(--primary)" aria-hidden="true"></span>
+              <span>每次页面呈现计为一次浏览，站内跳转、刷新或重新打开都会计数。独立访客按浏览器中的随机匿名标识去重，清除浏览器数据后会视为新访客。</span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-(--primary)" aria-hidden="true"></span>
+              <span>今日数据按北京时间（UTC+8）自然日重置；不保存原始 IP 或 User-Agent，也不加载第三方统计脚本。</span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-(--primary)" aria-hidden="true"></span>
+              <span>数据保存在 Vercel Blob 私有存储中，并发访问通过 ETag 条件写入安全合并。</span>
+            </li>
+          </ul>
+          <div
+            class="mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-(--line-divider) pt-4 text-xs text-neutral-400 dark:text-neutral-500"
+          >
+            <span>数据更新于 <span data-visits-updated>—</span></span>
+            <span>开始统计于 <span data-visits-started>—</span></span>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</MainGridLayout>
+
+<style is:global>
+  [data-visits-panel] [hidden] {
+    display: none !important;
+  }
+</style>

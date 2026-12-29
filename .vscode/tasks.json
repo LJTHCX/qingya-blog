@@ -2,9 +2,9 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "博客：生成静态页面",
-      "type": "npm",
-      "script": "build",
+      "label": "Firefly：构建博客",
+      "type": "shell",
+      "command": "pnpm run build",
       "group": {
         "kind": "build",
         "isDefault": true
@@ -12,9 +12,9 @@
       "problemMatcher": []
     },
     {
-      "label": "博客：本地预览",
-      "type": "npm",
-      "script": "dev",
+      "label": "Firefly：本地预览",
+      "type": "shell",
+      "command": "pnpm run dev",
       "isBackground": true,
       "problemMatcher": {
         "pattern": {
@@ -22,8 +22,8 @@
         },
         "background": {
           "activeOnStart": true,
-          "beginsPattern": "正在生成本地预览|青芽博客已生成",
-          "endsPattern": "本地预览：http://127\\.0\\.0\\.1:"
+          "beginsPattern": "astro\\s+v[0-9]",
+          "endsPattern": "Local\\s+http://"
         }
       }
     }

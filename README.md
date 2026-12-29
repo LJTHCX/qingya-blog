@@ -1,8 +1,9 @@
 # JulY 的博客 · 基于 Firefly
 
-这是我的个人博客，基于原有的 [LJTHCX/Firefly](https://github.com/LJTHCX/Firefly) 仓库改造并部署到 GitHub Pages。
+这是我的个人静态博客，基于原有的 [LJTHCX/Firefly](https://github.com/LJTHCX/Firefly) 仓库改造，通过 GitHub Pages 部署，并使用自定义域名访问。
 
-- **在线访问：** <https://ljthcx.github.io/qingya-blog/>
+- **正式访问地址：** <https://www.noz.xyz/>
+- **GitHub Pages 源站：** <https://ljthcx.github.io/qingya-blog/>
 - **当前仓库：** <https://github.com/LJTHCX/qingya-blog>
 - **主题上游：** [CuteLeaf/Firefly](https://github.com/CuteLeaf/Firefly)（MIT License，见 [LICENSE](./LICENSE)）
 - **原始仓库：** <https://github.com/LJTHCX/Firefly>（保持原样，未改动）
@@ -11,7 +12,7 @@
 
 ## 相比原始 Firefly 仓库的调整
 
-1. 将站点部署位置适配为 GitHub Pages 项目站点 `https://ljthcx.github.io/qingya-blog/`，统一修正了子路径下的导航、图标、重定向与搜索链接。
+1. 将站点部署位置适配为自定义域名根路径 `https://www.noz.xyz/`，通过 `public/CNAME` 声明域名，并统一修正了导航、图标、重定向与搜索链接；构建结果仍是可任意托管在静态服务器上的 HTML、CSS、JS 与图片。
 2. 原仓库的 77 篇文章都引用了同目录的 `cover.jpg`，但仓库里没有这些图片文件。这里使用 Firefly 仓库自带的 `cover.avif` 插画生成了统一的 `cover.jpg`，并补齐到文章根目录及 9 个子目录，避免首页卡片出现空白封面。你可以随时替换为喜欢的图片。
 3. 给首页横幅标题增加了 `text-wrap: balance`，让手机端换行更均衡。
 4. 将云端部署流程合并为唯一的 GitHub Actions 工作流 `.github/workflows/pages.yml`，使用 pnpm 构建 `dist/`，并上传到 GitHub Pages。
@@ -34,14 +35,14 @@ pnpm install --frozen-lockfile
 
 # 启动本地开发服务器
 pnpm dev
-# 打开 http://127.0.0.1:4321/qingya-blog/
+# 打开 http://127.0.0.1:4321/
 
 # 生成生产站点 + Pagefind 搜索索引
 pnpm run build
 
 # 预览生产构建
 pnpm preview
-# 打开 http://127.0.0.1:4321/qingya-blog/
+# 打开 http://127.0.0.1:4321/
 ```
 
 也可以在 VS Code 中按 `Ctrl + Shift + B` 运行「Firefly：构建博客」，或通过「终端 → 运行任务」启动「Firefly：本地预览」。
@@ -90,7 +91,8 @@ draft: false
 | 音乐播放器（当前为本地音乐） | [musicConfig.ts](./src/config/musicConfig.ts) |
 | 评论系统（当前 `none`，未启用） | [commentConfig.ts](./src/config/commentConfig.ts) |
 | 相册（当前原配置已开启页面，但未添加相册） | [galleryConfig.ts](./src/config/galleryConfig.ts) |
-| 站点部署子路径 | [sitePath.ts](./src/config/sitePath.ts) |
+| 站点部署根路径（自定义域名时保持 `"/"`） | [sitePath.ts](./src/config/sitePath.ts) |
+| 自定义域名声明 | [public/CNAME](./public/CNAME) |
 
 背景图片放在 `src/assets/images/`，头像在 `src/assets/images/a.jpg`，公开静态资源放在 `public/`。
 
@@ -137,12 +139,37 @@ git push
 
 通常需要几分钟。原有 Firefly 仓库中的 `deploy.yml`（推送到 `pages` 分支）和 `build.yml` 没有复制到本仓库，避免与当前 Pages 配置冲突。
 
+## 自定义域名 www.noz.xyz
+
+这是一个纯静态站点：Astro 在构建时生成 `dist/` 目录，不运行数据库或应用服务器。GitHub Pages 的发布来源为 GitHub Actions。
+
+仓库内已经完成的自定义域名配置：
+
+- `public/CNAME` 内容为 `www.noz.xyz`，构建时会复制到 `dist/CNAME`；
+- `src/config/siteConfig.ts` 中的 `site_url` 为 `https://www.noz.xyz/`；
+- `src/config/sitePath.ts` 中的 `BASE_PATH` 为 `"/"`；
+- GitHub 仓库的 Pages 设置中将自定义域名设为 `www.noz.xyz`，并启用强制 HTTPS。
+
+### DNS 需要如何设置
+
+域名解析必须在域名服务商（当前为 GoDaddy / Afternic DNS）的控制面板中修改，代码仓库无法修改外部 DNS。推荐仅使用 `www` 子域名时，添加以下记录：
+
+| 类型 | 主机记录 / 名称 | 记录值 |
+| --- | --- | --- |
+| CNAME | `www` | `ljthcx.github.io` |
+
+如果希望 `noz.xyz` 主域名也访问，可以额外配置 GitHub Pages 的 apex A 记录（`185.199.108.153`、`185.199.109.153`、`185.199.110.153`、`185.199.111.153`）或使用服务商支持的 ALIAS/ANAME；之后在 Pages 中把主域名也加入自定义域名以完成 HTTPS 证书签发。只访问 `www.noz.xyz` 时只需要上面一条 `CNAME`。
+
+> 如果域名当前仍使用 Afternic 的名称服务器或停放记录，需要先在 GoDaddy 域名管理页面关闭停放、改用可编辑的 DNS 服务，再添加 `www` 的 CNAME 记录。DNS 变更全球生效通常需要几分钟到数小时；生效后 GitHub Pages 会自动签发 HTTPS 证书。
+
 ### 如果以后换站点地址
 
 需要同时修改：
 
 - `src/config/siteConfig.ts` 中的 `site_url`；
-- `src/config/sitePath.ts` 中的 `BASE_PATH`（例如使用自定义域名时改为 `"/"`）。
+- `src/config/sitePath.ts` 中的 `BASE_PATH`（自定义域名使用 `"/"`；部署在账号的项目子路径时改为对应子路径）；
+- `public/CNAME` 和 GitHub 仓库的 Pages 自定义域名设置；
+- 域名服务商的 DNS 记录。
 
 然后重新构建并推送。
 
@@ -150,7 +177,7 @@ git push
 
 - 原始 Firefly 仓库完整快照构建通过，生成 95 个页面与 Pagefind 搜索索引。
 - 首页、归档页、文章页、关于页在桌面端 1440px 与手机端 390px 下检查通过，无横向溢出。
-- 所有站内链接、样式与脚本均位于 `/qingya-blog/` 子路径下，Pagefind 能返回正确的子路径文章地址。
+- 所有站内链接、样式与脚本在自定义域名根路径下均正确解析，Pagefind 能返回正确的文章地址。
 - 修复后所有文章封面引用都能解析到本地 `cover.jpg`。
 
 > 说明：Firefly 是一个功能丰富的主题，本仓库中仍保留了原始仓库的壁纸、音乐、个人链接、加密文章等设置。如果你的隐私预期发生变化，可以自行在配置文件中关闭或替换对应内容。

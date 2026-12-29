@@ -13,7 +13,7 @@ export const siteConfig: SiteConfig = {
 	subtitle: "JulY",
 
 	// 站点 URL
-	site_url: "https://ljthcx.github.io/qingya-blog/",
+	site_url: "https://www.noz.xyz/",
 
 	// 站点描述
 	description: ["愿你明日", "如绚丽之花"].join("\n"),

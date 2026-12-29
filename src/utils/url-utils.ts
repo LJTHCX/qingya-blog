@@ -60,5 +60,8 @@ export function getSearchUrl(query: string): string {
 }
 
 export function url(path: string) {
-	return joinUrl("", import.meta.env.BASE_URL, path);
+	const base = import.meta.env.BASE_URL || "/";
+	// 配置中的链接可能已经带有部署子路径，先移除它，避免重复拼接。
+	const relativePath = base !== "/" && path.startsWith(base) ? path.slice(base.length) : path;
+	return joinUrl("", base, relativePath);
 }

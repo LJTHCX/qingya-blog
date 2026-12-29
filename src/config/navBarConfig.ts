@@ -6,7 +6,6 @@ import {
 	NavBarSearchMethod,
 } from "../types/config";
 import { siteConfig } from "./siteConfig";
-import { withBase } from "./sitePath";
 
 // 根据页面开关动态生成导航栏配置
 const getDynamicNavBarConfig = (): NavBarConfig => {
@@ -32,7 +31,7 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 	// 我的及其子菜单
 	links.push({
 		name: "我的",
-		url: withBase("/my/"),
+		url: "/my/",
 		icon: "material-symbols:person",
 		children: [
 			// 根据配置决定是否添加相册，在siteConfig关闭pages.gallery时导航栏不显示相册
@@ -46,7 +45,7 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 	// 关于及其子菜单
 	links.push({
 		name: "关于",
-		url: withBase("/content/"),
+		url: "/content/",
 		icon: "material-symbols:info",
 		children: [
 			// 根据配置决定是否添加赞助，在siteConfig关闭pages.sponsor时导航栏不显示赞助
@@ -60,7 +59,7 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 	// 自定义导航栏链接,并且支持多级菜单
 	links.push({
 		name: "链接",
-		url: withBase("/links/"),
+		url: "/links/",
 		icon: "material-symbols:link",
 
 		// 子菜单

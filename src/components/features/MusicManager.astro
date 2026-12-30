@@ -18,7 +18,7 @@ if (config.mode === "qqmusic-likes") {
 		qqmusicSongs = (raw.songs || []).slice(0, limit).map((song: Record<string, string>) => ({
 			name: song.name,
 			artist: song.artist,
-			url: "",
+			url: song.url ? url(song.url) : "",
 			pic: song.cover ? url(song.cover) : song.coverRemote || "",
 			lrc: song.lrc || "",
 			qqLink: song.qqLink || "",

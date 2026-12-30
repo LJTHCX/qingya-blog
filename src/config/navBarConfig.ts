@@ -51,6 +51,13 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 			// 根据配置决定是否添加相册，在siteConfig关闭pages.gallery时导航栏不显示相册
 			...(siteConfig.pages.gallery ? [LinkPreset.Gallery] : []),
 
+			// 书库（手动维护的书单）
+			{
+				name: "书库",
+				url: "/books/",
+				icon: "material-symbols:menu-book",
+			},
+
 			// 访问统计（与相册同级）
 			{
 				name: "访问统计",

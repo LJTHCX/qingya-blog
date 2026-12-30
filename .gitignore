@@ -26,6 +26,12 @@ package-lock.json
 bun.lockb
 yarn.lock
 
+# local QQ Music browser login profile (never commit)
+.qqmusic-profile/
+
+# local project notes and memory
+.workbuddy/
+
 # ide
 .idea
 *.iml

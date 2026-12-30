@@ -40,6 +40,8 @@ export const en: Translation = {
 	[Key.musicCover]: "Cover",
 	[Key.musicNoCover]: "No cover available",
 	[Key.musicAudioPlayer]: "Audio Player",
+	[Key.musicPlayFailedHint]: "Preview unavailable here — open in QQ Music from the playlist",
+	[Key.musicOpenInQQMusic]: "Listen on QQ Music",
 
 	// Announcement
 	[Key.announcement]: "Announcement",

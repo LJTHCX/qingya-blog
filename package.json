@@ -11,6 +11,7 @@
     "astro": "astro",
     "type-check": "tsc --noEmit --isolatedDeclarations",
     "new-post": "node scripts/new-post.js",
+    "sync:qqmusic": "node scripts/sync-qqmusic-likes.mjs",
     "format": "biome format --write ./src",
     "lint": "biome check --write ./src",
     "test:visits": "node --test tests/visits-core.test.mjs tests/visits-store.test.mjs tests/visits-http.test.mjs",

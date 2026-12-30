@@ -1,10 +1,33 @@
 ---
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { musicPlayerConfig } from "@/config/musicConfig";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import { url } from "@/utils/url-utils";
 
 const config = musicPlayerConfig;
+
+// 构建期读取本机同步的 QQ 音乐「我喜欢」歌单（静态快照，公网部署不依赖本机服务）
+let qqmusicSongs: Array<Record<string, unknown>> = [];
+if (config.mode === "qqmusic-likes") {
+	const dataPath = path.resolve(process.cwd(), "src/data/qqmusic-likes.json");
+	try {
+		const raw = JSON.parse(readFileSync(dataPath, "utf8"));
+		const limit = config.qqmusicLikes?.limit ?? 50;
+		qqmusicSongs = (raw.songs || []).slice(0, limit).map((song: Record<string, string>) => ({
+			name: song.name,
+			artist: song.artist,
+			url: "",
+			pic: song.cover ? url(song.cover) : song.coverRemote || "",
+			lrc: song.lrc || "",
+			qqLink: song.qqLink || "",
+			mid: song.mid || "",
+		}));
+	} catch (e) {
+		console.warn("[MusicManager] 未找到 src/data/qqmusic-likes.json，请先运行 pnpm sync:qqmusic", e);
+	}
+}
 
 const localPlaylist =
 	config.mode === "local" && config.local?.playlist
@@ -32,10 +55,17 @@ const managerConfigStr = JSON.stringify({
 	mode: config.mode,
 	meting: config.meting,
 	localPlaylist: localPlaylist,
+	qqmusicLikes: {
+		songs: qqmusicSongs,
+		useMetingFallback: config.qqmusicLikes?.useMetingFallback ?? true,
+		metingApis: config.qqmusicLikes?.metingApis ?? [],
+	},
 	volume: config.volume ?? 0.7,
 	playMode: config.playMode ?? "list",
 	showLyrics: config.showLyrics ?? true,
 	i18n: {
+		playFailedHint: i18n(I18nKey.musicPlayFailedHint),
+		openInQQMusic: i18n(I18nKey.musicOpenInQQMusic),
 		noPlaying: i18n(I18nKey.musicNoPlaying),
 		lyrics: i18n(I18nKey.musicLyrics),
 		volume: i18n(I18nKey.musicVolume),
@@ -114,6 +144,7 @@ const managerConfigStr = JSON.stringify({
         currentLrcIndex: -1,
         initialized: false,
         initializing: false,
+        resolvingIndex: -1,
         error: null
     };
 
@@ -167,6 +198,74 @@ const managerConfigStr = JSON.stringify({
         throw new Error('All Meting APIs failed');
     }
 
+    // ── Resolve playable URL on demand (Meting fallback) ────
+    async function resolveTrackSource(track) {
+        if (track && track.url) return true;
+        var qm = config.qqmusicLikes || {};
+        if (!qm.useMetingFallback || !track || !track.name) return false;
+        var apis = qm.metingApis || (config.meting
+            ? [config.meting.api].concat(config.meting.fallbackApis || [])
+            : []);
+        var keyword = (track.name + ' ' + (track.artist || '')).trim();
+        var firstArtist = (track.artist || '').split(' / ')[0];
+        for (var i = 0; i < apis.length; i++) {
+            var baseApi = apis[i];
+            if (!baseApi) continue;
+            try {
+                var fetchUrl = baseApi
+                    .replace(':server', 'tencent')
+                    .replace(':type', 'search')
+                    .replace(':id', encodeURIComponent(keyword))
+                    .replace(':r', Math.random());
+                var controller = new AbortController();
+                var timer = setTimeout(function () { controller.abort(); }, 8000);
+                var res = await fetch(fetchUrl, { signal: controller.signal });
+                clearTimeout(timer);
+                if (!res.ok) continue;
+                var data = await res.json();
+                var list = Array.isArray(data) ? data : (Array.isArray(data.data) ? data.data : []);
+                var hit = list.find(function (item) {
+                    var t = item.title || item.name || '';
+                    var a = item.author || item.artist || '';
+                    return (!track.name || t.indexOf(track.name) !== -1)
+                        && (!firstArtist || a.indexOf(firstArtist) !== -1);
+                }) || list[0];
+                if (hit && hit.url) {
+                    track.url = hit.url;
+                    if (hit.pic && !track.pic) track.pic = hit.pic;
+                    if (hit.lrc && !track.lrc) track.lrc = hit.lrc;
+                    return true;
+                }
+            } catch (e) {
+                console.warn('Meting resolve failed for ' + baseApi, e);
+            }
+        }
+        return false;
+    }
+
+    async function ensureSource(index) {
+        var track = state.playlist[index];
+        if (!track) return false;
+        if (track.url) return true;
+        if (state.resolvingIndex === index) return false;
+        state.resolvingIndex = index;
+        emit('fm:loading', { loading: true });
+        try {
+            var ok = await resolveTrackSource(track);
+            if (ok) {
+                state.error = null;
+                emit('fm:track', { index: index, track: track, autoPlay: true });
+            } else {
+                state.error = config.i18n.playFailedHint || config.i18n.error;
+                emit('fm:error', { message: state.error, qqLink: track.qqLink || '' });
+            }
+            return ok;
+        } finally {
+            state.resolvingIndex = -1;
+            emit('fm:loading', { loading: false });
+        }
+    }
+
     // ── Lyrics ───────────────────────────────────────────────
     function loadLyrics(track) {
         state.lyrics = [];
@@ -200,16 +299,29 @@ const managerConfigStr = JSON.stringify({
     }
 
     // ── Track loading ────────────────────────────────────────
-    function loadTrack(index, autoPlay) {
+    async function loadTrack(index, autoPlay) {
         if (index < 0 || index >= state.playlist.length) return;
         state.currentIndex = index;
         var track = state.playlist[index];
 
-        audio.src = track.url;
-
         loadLyrics(track);
-
         emit('fm:track', { index: index, track: track, autoPlay: !!autoPlay });
+
+        if (!track.url && autoPlay) {
+            var resolved = await ensureSource(index);
+            if (!resolved) {
+                state.isPlaying = false;
+                emit('fm:play-state', { isPlaying: false });
+                return;
+            }
+            track = state.playlist[index];
+        }
+
+        if (track.url) {
+            audio.src = track.url;
+        } else {
+            audio.removeAttribute('src');
+        }
 
         if (autoPlay) {
             audio.play().then(function () {
@@ -217,6 +329,11 @@ const managerConfigStr = JSON.stringify({
                 emit('fm:play-state', { isPlaying: true });
             }).catch(function (e) {
                 console.warn('Autoplay blocked:', e);
+                var cur = state.playlist[state.currentIndex];
+                if (cur && cur.qqLink) {
+                    state.error = config.i18n.playFailedHint || config.i18n.error;
+                    emit('fm:error', { message: state.error, qqLink: cur.qqLink });
+                }
             });
         } else {
             state.isPlaying = false;
@@ -225,11 +342,26 @@ const managerConfigStr = JSON.stringify({
     }
 
     // ── Playback controls ────────────────────────────────────
-    function togglePlay() {
+    async function togglePlay() {
         if (audio.paused) {
+            var track = state.playlist[state.currentIndex];
+            if (track && !track.url) {
+                var ok = await ensureSource(state.currentIndex);
+                if (!ok) return;
+                track = state.playlist[state.currentIndex];
+                audio.src = track.url;
+            } else if (!audio.getAttribute('src')) {
+                return;
+            }
             audio.play().then(function () {
                 state.isPlaying = true;
                 emit('fm:play-state', { isPlaying: true });
+            }).catch(function (e) {
+                console.warn('Play blocked:', e);
+                if (track && track.qqLink) {
+                    state.error = config.i18n.playFailedHint || config.i18n.error;
+                    emit('fm:error', { message: state.error, qqLink: track.qqLink });
+                }
             });
         } else {
             audio.pause();
@@ -340,8 +472,13 @@ const managerConfigStr = JSON.stringify({
     });
 
     audio.addEventListener('error', function () {
-        state.error = 'Audio playback error';
-        emit('fm:error', { message: state.error });
+        var cur = state.playlist[state.currentIndex];
+        state.error = (cur && cur.qqLink)
+            ? (config.i18n.playFailedHint || config.i18n.error)
+            : 'Audio playback error';
+        state.isPlaying = false;
+        emit('fm:play-state', { isPlaying: false });
+        emit('fm:error', { message: state.error, qqLink: cur ? cur.qqLink : '' });
     });
 
     // ── Init (idempotent) ────────────────────────────────────
@@ -354,6 +491,8 @@ const managerConfigStr = JSON.stringify({
                 await fetchMetingData();
             } else if (config.mode === 'local') {
                 state.playlist = config.localPlaylist || [];
+            } else if (config.mode === 'qqmusic-likes') {
+                state.playlist = (config.qqmusicLikes && config.qqmusicLikes.songs) || [];
             }
 
             if (state.playlist.length > 0) {

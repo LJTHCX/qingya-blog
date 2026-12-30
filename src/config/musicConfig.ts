@@ -10,8 +10,8 @@ export const musicPlayerConfig: MusicPlayerConfig = {
 	// 是否在导航栏显示音乐播放器入口
 	showInNavbar: true,
 
-	// 使用方式："meting" 使用 Meting API，"local" 使用本地音乐列表
-	mode: "local",
+	// 使用方式："meting" 使用 Meting API，"local" 使用本地音乐列表，"qqmusic-likes" 使用本机同步的 QQ 音乐「我喜欢」歌单
+	mode: "qqmusic-likes",
 
 	// 默认音量 (0-1)
 	volume: 0.7,
@@ -55,6 +55,18 @@ export const musicPlayerConfig: MusicPlayerConfig = {
 				url: "assets/music/a.mp3",
 				cover: "assets/music/cover/music.jpg",
 			},
+		],
+	},
+
+	// QQ 音乐「我喜欢」歌单配置（当 mode 为 'qqmusic-likes' 时使用）
+	// 数据由 `pnpm sync:qqmusic` 从本机已登录的 QQ 音乐同步到 src/data/qqmusic-likes.json
+	qqmusicLikes: {
+		limit: 50,
+		useMetingFallback: true,
+		metingApis: [
+			"https://api.i-meto.com/meting/api?server=:server&type=:type&id=:id",
+			"https://api.injahow.cn/meting/?server=:server&type=:type&id=:id",
+			"https://api.moeyao.cn/meting/?server=:server&type=:type&id=:id",
 		],
 	},
 };

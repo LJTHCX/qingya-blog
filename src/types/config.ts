@@ -686,8 +686,8 @@ export type FriendsPageConfig = {
 
 // 音乐播放器配置
 export type MusicPlayerConfig = {
-	// 使用方式：'meting' 或 'local'
-	mode?: "meting" | "local"; // "meting" 使用 Meting API，"local" 使用本地音乐列表
+	// 使用方式：'meting' | 'local' | 'qqmusic-likes'
+	mode?: "meting" | "local" | "qqmusic-likes"; // "qqmusic-likes" 读取本机同步的 QQ 音乐「我喜欢」歌单
 
 	// 默认音量 (0-1)
 	volume?: number;
@@ -731,6 +731,13 @@ export type MusicPlayerConfig = {
 			cover?: string; // 封面图片路径（相对于 public 目录）
 			lrc?: string; // 歌词内容，支持 LRC 格式
 		}>;
+	};
+
+	// QQ 音乐「我喜欢」歌单配置（当 mode 为 'qqmusic-likes' 时使用）
+	qqmusicLikes?: {
+		limit?: number; // 最多同步的歌曲数量，默认 50
+		useMetingFallback?: boolean; // 是否按需通过 Meting 解析试听链接，默认 true
+		metingApis?: string[]; // Meting API 模板列表，按顺序回退
 	};
 };
 

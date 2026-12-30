@@ -59,6 +59,8 @@ enum I18nKey {
 	musicCover = "musicCover",
 	musicNoCover = "musicNoCover",
 	musicAudioPlayer = "musicAudioPlayer",
+	musicPlayFailedHint = "musicPlayFailedHint",
+	musicOpenInQQMusic = "musicOpenInQQMusic",
 
 	themeColor = "themeColor",
 

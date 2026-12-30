@@ -40,6 +40,8 @@ export const ja: Translation = {
 	[Key.musicCover]: "カバー",
 	[Key.musicNoCover]: "カバーなし",
 	[Key.musicAudioPlayer]: "オーディオプレーヤー",
+	[Key.musicPlayFailedHint]: "再生できません。プレイリスト右側から QQ ミュージックで聴けます",
+	[Key.musicOpenInQQMusic]: "QQ ミュージックで聴く",
 
 	// お知らせ
 	[Key.announcement]: "お知らせ",

@@ -27,6 +27,8 @@ const viewConfigStr = JSON.stringify({
 		pause: i18n(I18nKey.musicPause),
 		noCover: i18n(I18nKey.musicNoCover),
 		music: i18n(I18nKey.music),
+		playFailedHint: i18n(I18nKey.musicPlayFailedHint),
+		openInQQMusic: i18n(I18nKey.musicOpenInQQMusic),
 	},
 });
 
@@ -42,7 +44,7 @@ const widgetId =
     <div class="relative shrink-0 w-14 h-14 group">
             <div class="w-full h-full rounded-full overflow-hidden shadow-lg border-2 border-white dark:border-neutral-700 relative z-10 bg-(--primary)/10 flex items-center justify-center">
             <Icon name="material-symbols:music-note-rounded" class="text-2xl text-(--primary) opacity-40 absolute" aria-hidden="true" />
-            <img class="music-cover w-full h-full object-cover animate-spin-slow relative z-10 opacity-0 transition-opacity duration-300" src="" alt={i18n(I18nKey.musicCover)} style="animation-play-state: paused;" />
+            <img class="music-cover w-full h-full object-cover animate-spin-slow relative z-10 opacity-0 transition-opacity duration-300" src="" alt={i18n(I18nKey.musicCover)} referrerpolicy="no-referrer" style="animation-play-state: paused;" />
             </div>
     </div>
 
@@ -164,7 +166,7 @@ const widgetId =
 <template id={`playlist-item-template-${widgetId}`}>
 <div class="playlist-item flex items-center gap-3 p-2 rounded-lg cursor-pointer hover:bg-neutral-50 dark:hover:bg-white/5 transition-colors group">
     <div class="w-8 h-8 rounded-md overflow-hidden shrink-0 relative bg-neutral-200 dark:bg-neutral-700">
-        <img src="" class="item-cover w-full h-full object-cover" loading="lazy" alt="" />
+        <img src="" class="item-cover w-full h-full object-cover" loading="lazy" referrerpolicy="no-referrer" alt="" />
         <!-- Active Indicator overlay -->
         <div class="item-active-overlay absolute inset-0 bg-(--primary)/20 hidden items-center justify-center">
             <Icon name="material-symbols:graphic-eq-rounded" class="text-(--primary) text-sm" />
@@ -174,6 +176,9 @@ const widgetId =
         <div class="item-title text-xs font-bold text-neutral-700 dark:text-neutral-200 truncate group-hover:text-(--primary) transition-colors"></div>
         <div class="item-artist text-[10px] text-neutral-400 truncate"></div>
     </div>
+    <a class="item-qq-link shrink-0 text-neutral-400 hover:text-(--primary) p-1 hidden" target="_blank" rel="noopener noreferrer" aria-label="QQ Music">
+        <Icon name="material-symbols:open-in-new-rounded" class="text-sm" aria-hidden="true" />
+    </a>
 </div>
 </template>
 
@@ -338,11 +343,23 @@ const widgetId =
             var img = clone.querySelector('.item-cover');
             var title = clone.querySelector('.item-title');
             var artist = clone.querySelector('.item-artist');
+            var qqLink = clone.querySelector('.item-qq-link');
 
             img.src = track.pic || '';
             img.alt = track.name + ' - ' + track.artist;
             title.innerText = track.name;
             artist.innerText = track.artist;
+            if (qqLink) {
+                if (track.qqLink) {
+                    qqLink.href = track.qqLink;
+                    qqLink.title = cfg.i18n.openInQQMusic;
+                    qqLink.setAttribute('aria-label', cfg.i18n.openInQQMusic);
+                    qqLink.classList.remove('hidden');
+                    qqLink.onclick = function (e) { e.stopPropagation(); };
+                } else {
+                    qqLink.remove();
+                }
+            }
 
             itemEl.dataset.index = idx;
             itemEl.setAttribute('role', 'option');
@@ -530,7 +547,17 @@ const widgetId =
     });
 
     on('fm:error', function (e) {
-        ui.title.innerText = e.detail.message || cfg.i18n.error;
+        var d = e.detail || {};
+        if (d.qqLink) {
+            ui.artist.innerText = d.message || cfg.i18n.playFailedHint;
+            ui.artist.title = d.message || cfg.i18n.playFailedHint;
+        } else {
+            ui.title.innerText = d.message || cfg.i18n.error;
+        }
+    });
+
+    on('fm:loading', function (e) {
+        setLoading(!!e.detail.loading);
     });
 
     // ── Button click delegates ───────────────────────────────

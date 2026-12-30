@@ -40,6 +40,8 @@ export const zh_TW: Translation = {
 	[Key.musicCover]: "封面",
 	[Key.musicNoCover]: "暫無封面",
 	[Key.musicAudioPlayer]: "音頻播放器",
+	[Key.musicPlayFailedHint]: "暫無法在線試聽，可點擊歌單右側在 QQ 音樂收聽",
+	[Key.musicOpenInQQMusic]: "在 QQ 音樂中收聽",
 
 	// 公告欄
 	[Key.announcement]: "公告",

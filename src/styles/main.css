@@ -207,17 +207,17 @@ html {
         @apply rounded-(--radius-large) overflow-hidden bg-(--card-bg-transparent) transition-colors duration-150;
     }
 
-    /* 开启边框和阴影效果时的样式 */
+    /* 开启边框效果时的样式（去掉阴影，保持扁平清爽） */
     .enable-card-border .card-base {
-        @apply transition-all duration-300 border border-(--line-divider) shadow-xs;
+        @apply transition-all duration-300 border border-(--line-divider);
     }
     .enable-card-border .card-base-transparent {
-        @apply transition-all duration-300 border border-(--line-divider) shadow-xs;
+        @apply transition-all duration-300 border border-(--line-divider);
     }
 
     /* 导航栏样式适配 */
     .enable-card-border #navbar > div:not(.absolute) {
-        @apply transition-all duration-300 border shadow-xs;
+        @apply transition-all duration-300 border;
         border-color: var(--line-divider) !important;
     }
 

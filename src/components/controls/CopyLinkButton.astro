@@ -1,0 +1,59 @@
+---
+import { Icon } from "astro-icon/components";
+---
+
+<button
+	type="button"
+	class="copy-link-btn btn-regular rounded-lg h-12 px-6 gap-2 hover:scale-105 active:scale-95 whitespace-nowrap"
+	aria-label="复制文章链接"
+	data-copy-link
+>
+	<Icon name="material-symbols:link-rounded" class="text-[1.25rem]" />
+	<span class="copy-link-text">复制链接</span>
+</button>
+
+<script>
+	document.addEventListener("click", async (event) => {
+		const target = event.target as Element | null;
+		const button = target?.closest<HTMLButtonElement>("[data-copy-link]");
+		if (!button) return;
+
+		const label = button.querySelector<HTMLElement>(".copy-link-text");
+		const url = window.location.href;
+		let copied = false;
+		try {
+			await navigator.clipboard.writeText(url);
+			copied = true;
+		} catch {
+			// 非安全上下文或权限受限时降级
+		}
+		if (!copied) {
+			const textarea = document.createElement("textarea");
+			textarea.value = url;
+			textarea.setAttribute("readonly", "");
+			textarea.style.position = "fixed";
+			textarea.style.opacity = "0";
+			document.body.appendChild(textarea);
+			textarea.select();
+			try {
+				copied = document.execCommand("copy");
+			} catch {
+				copied = false;
+			}
+			textarea.remove();
+		}
+
+		if (label) label.textContent = copied ? "已复制" : "复制失败";
+		if (copied) button.classList.add("is-copied");
+		window.setTimeout(() => {
+			if (label) label.textContent = "复制链接";
+			button.classList.remove("is-copied");
+		}, 1600);
+	});
+</script>
+
+<style>
+	.copy-link-btn.is-copied {
+		color: var(--primary);
+	}
+</style>

@@ -95,7 +95,7 @@ if (isLocalSrcLogo) {
         "overflow-visible! h-18 px-4"
     ]}>
         <div class="mx-auto h-full w-full max-w-(--page-width) grid grid-cols-[auto_minmax(0,1fr)_auto] items-center">
-            <a href={url('/')} class="btn-plain scale-animation rounded-lg h-13 px-5 font-bold active:scale-95">
+            <a href={url('/')} data-nav-logo class="btn-plain scale-animation rounded-lg h-13 px-5 font-bold active:scale-95">
                 <div class:list={[
                     "flex flex-row items-center text-md",
                     siteConfig.navbar.followTheme ? "text-(--primary)" : "dark:text-white text-black"
@@ -295,6 +295,64 @@ if (document.readyState === 'loading') {
 } else {
     initSemifullScrollDetection();
 }
+
+// 导航栏当前页面高亮（桌面 + 移动端）
+const normalizeNavPath = (value: string): string => {
+    const trimmed = value.replace(/\/+$/, "");
+    return trimmed === "" ? "/" : trimmed;
+};
+
+function updateNavActiveState() {
+    const navbar = document.getElementById("navbar");
+    if (!navbar) return;
+
+    const currentPath = normalizeNavPath(window.location.pathname);
+    navbar.querySelectorAll(".nav-active").forEach((el) => el.classList.remove("nav-active"));
+
+    const matchesCurrent = (anchor: HTMLAnchorElement): boolean => {
+        if (anchor.hasAttribute("data-nav-logo")) return false;
+        const href = anchor.getAttribute("href");
+        if (!href || href.startsWith("#")) return false;
+        try {
+            const target = new URL(anchor.href, window.location.origin);
+            if (target.origin !== window.location.origin) return false;
+            return normalizeNavPath(target.pathname) === currentPath;
+        } catch {
+            return false;
+        }
+    };
+
+    navbar.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((anchor) => {
+        if (!matchesCurrent(anchor)) return;
+        anchor.classList.add("nav-active");
+
+        const dropdown = anchor.closest("[data-dropdown]");
+        if (dropdown && anchor.closest("[data-dropdown-menu]")) {
+            dropdown.querySelector("[data-dropdown-trigger]")?.classList.add("nav-active");
+        }
+        const mobileDropdown = anchor.closest("[data-mobile-dropdown]");
+        if (mobileDropdown && anchor.closest("[data-mobile-submenu]")) {
+            mobileDropdown.querySelector("[data-mobile-dropdown-trigger]")?.classList.add("nav-active");
+        }
+    });
+}
+
+let navActiveWatcherStarted = false;
+let lastNavPath = "";
+function syncNavActiveOnLocationChange() {
+    const current = window.location.pathname;
+    if (current === lastNavPath) return;
+    lastNavPath = current;
+    updateNavActiveState();
+}
+if (!navActiveWatcherStarted) {
+    navActiveWatcherStarted = true;
+    document.addEventListener("DOMContentLoaded", syncNavActiveOnLocationChange);
+    window.addEventListener("popstate", syncNavActiveOnLocationChange);
+    window.addEventListener("load", syncNavActiveOnLocationChange);
+    window.setInterval(syncNavActiveOnLocationChange, 300);
+}
+syncNavActiveOnLocationChange();
 </script>
 
 {
@@ -333,3 +391,18 @@ if (document.readyState === 'loading') {
         </script>
     )
 }
+
+<style is:global>
+    #navbar .nav-active {
+        color: var(--primary);
+        background-color: var(--btn-regular-bg);
+    }
+
+    #navbar .nav-active > div {
+        color: var(--primary);
+    }
+
+    #navbar .nav-active .navbar-icon {
+        color: var(--primary);
+    }
+</style>

@@ -13,6 +13,7 @@ let keywordMobile = "";
 let result: SearchResult[] = [];
 let isSearching = false;
 let initialized = false;
+let activeIndex = -1;
 let debounceTimer: NodeJS.Timeout;
 
 // --- Mocks for Dev Mode ---
@@ -55,6 +56,83 @@ const closeSearchPanel = (): void => {
 	keywordDesktop = "";
 	keywordMobile = "";
 	result = [];
+	activeIndex = -1;
+};
+
+// --- Keyboard shortcuts & result navigation ---
+const focusDesktopSearch = (): boolean => {
+	const input = document.querySelector<HTMLInputElement>("#search-bar input");
+	if (!input) return false;
+	const rect = input.getBoundingClientRect();
+	if (rect.width === 0 && rect.height === 0) return false;
+	input.focus();
+	input.select();
+	search(keywordDesktop, true);
+	return true;
+};
+
+const openMobileSearch = (): void => {
+	document.getElementById("search-panel")?.classList.remove("float-panel-closed");
+	const input = document.querySelector<HTMLInputElement>("#search-bar-inside input");
+	requestAnimationFrame(() => input?.focus());
+};
+
+const focusSearch = (): void => {
+	if (!focusDesktopSearch()) openMobileSearch();
+};
+
+const MAX_VISIBLE_RESULTS = 5;
+
+const handleSearchKeydown = (event: KeyboardEvent): void => {
+	const count = Math.min(result.length, MAX_VISIBLE_RESULTS);
+	if (event.key === "ArrowDown" && count > 0) {
+		event.preventDefault();
+		activeIndex = activeIndex < count - 1 ? activeIndex + 1 : 0;
+	} else if (event.key === "ArrowUp" && count > 0) {
+		event.preventDefault();
+		activeIndex = activeIndex > 0 ? activeIndex - 1 : count - 1;
+	} else if (event.key === "Enter" && count > 0) {
+		event.preventDefault();
+		const index = activeIndex >= 0 && activeIndex < count ? activeIndex : 0;
+		const item = result[index];
+		if (item) {
+			closeSearchPanel();
+			navigateToPage(item.url);
+		}
+	} else if (event.key === "Escape") {
+		event.preventDefault();
+		closeSearchPanel();
+		if (document.activeElement instanceof HTMLElement) {
+			document.activeElement.blur();
+		}
+	}
+};
+
+const handleGlobalKeydown = (event: KeyboardEvent): void => {
+	const target = event.target as HTMLElement | null;
+	const isEditable =
+		!!target &&
+		(target.tagName === "INPUT" ||
+			target.tagName === "TEXTAREA" ||
+			target.tagName === "SELECT" ||
+			target.isContentEditable);
+
+	if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "k") {
+		event.preventDefault();
+		focusSearch();
+		return;
+	}
+	if (event.key === "/" && !isEditable && !event.ctrlKey && !event.metaKey && !event.altKey) {
+		event.preventDefault();
+		focusSearch();
+		return;
+	}
+	if (event.key === "Escape") {
+		const panel = document.getElementById("search-panel");
+		if (panel && !panel.classList.contains("float-panel-closed")) {
+			closeSearchPanel();
+		}
+	}
 };
 
 const handleResultClick = (event: Event, url: string): void => {
@@ -68,6 +146,7 @@ const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 	if (!keyword) {
 		setPanelVisibility(false, isDesktop);
 		result = [];
+		activeIndex = -1;
 		return;
 	}
 	if (!initialized) return;
@@ -89,6 +168,7 @@ const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 			}
 
 			result = searchResults;
+			activeIndex = -1;
 			setPanelVisibility(true, isDesktop);
 		} catch (error) {
 			console.error("Search error:", error);
@@ -102,6 +182,8 @@ const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 
 // --- Initialization onMount ---
 onMount(() => {
+	window.addEventListener("keydown", handleGlobalKeydown);
+
 	const initializePagefind = () => {
 		initialized = true;
 		if (keywordDesktop) search(keywordDesktop, true);
@@ -125,6 +207,10 @@ onMount(() => {
 			});
 		}
 	}
+
+	return () => {
+		window.removeEventListener("keydown", handleGlobalKeydown);
+	};
 });
 
 // --- Reactive Statements ---
@@ -145,6 +231,8 @@ $: if (initialized && (keywordMobile || keywordMobile === "")) {
           class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
     <input placeholder="{i18n(I18nKey.search)}" bind:value={keywordDesktop}
            on:focus={() => search(keywordDesktop, true)}
+           on:keydown={handleSearchKeydown}
+           title="搜索（Ctrl / ⌘ + K 或 /）"
            class="transition-all pl-10 text-sm bg-transparent outline-0
          h-full w-40 active:w-60 focus:w-60 text-black/50 dark:text-white/50"
     >
@@ -168,6 +256,7 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
         <Icon icon="material-symbols:search"
               class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
         <input placeholder={i18n(I18nKey.search)} bind:value={keywordMobile}
+               on:keydown={handleSearchKeydown}
                class="pl-10 absolute inset-0 text-sm bg-transparent outline-0
                focus:w-60 text-black/50 dark:text-white/50"
         >
@@ -179,9 +268,11 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
             {i18n(I18nKey.searchLoading)}
         </div>
     {:else if result.length > 0}
-        {#each result.slice(0, 5) as item}
+        {#each result.slice(0, 5) as item, i}
             <a href={item.url}
                on:click={(e) => handleResultClick(e, item.url)}
+               on:mouseenter={() => (activeIndex = i)}
+               class:search-active={i === activeIndex}
                class="transition first-of-type:mt-2 lg:first-of-type:mt-0 group block
            rounded-xl text-lg px-3 py-2 hover:bg-(--btn-plain-bg-hover) active:bg-(--btn-plain-bg-active)">
                 <div class="transition text-90 inline-flex font-bold group-hover:text-(--primary)">
@@ -238,6 +329,10 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
     .search-panel {
         max-height: calc(100vh - 100px);
         overflow-y: auto;
+    }
+
+    .search-active {
+        background-color: var(--btn-plain-bg-hover);
     }
 </style>
 

@@ -3,8 +3,8 @@ title: "[算法训练] 1108Div2-①A构造②B构造③C组合数学/动态规�
 published: 2026-07-13
 description: 1108Div2 - C
 image: ./cover.jpg
-tags: [算法训练,Codeforces,Div2]
-category: 算法训练
+tags: [Codeforces]
+category: 算法竞赛/算法训练
 draft: False
 ---
 

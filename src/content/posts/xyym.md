@@ -4,7 +4,7 @@ published: 2026-08-20
 password: "0823"
 description: 趁个晴天放走我的梦，希望你的未来无风无浪
 image: ./cover.jpg
-tags: [随笔]
+tags: [杂感]
 category: 随笔
 draft: False
 ---

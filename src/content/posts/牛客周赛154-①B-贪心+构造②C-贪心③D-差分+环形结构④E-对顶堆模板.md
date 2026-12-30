@@ -3,8 +3,8 @@ title: "[算法训练] 牛客周赛154-①B-贪心+构造②C-贪心③D-差分+
 published: 2026-07-27
 description: 牛客周赛154
 image: ./cover.jpg
-tags: [算法训练,nowcoder周赛]
-category: 算法训练
+tags: [牛客]
+category: 算法竞赛/算法训练
 draft: False
 ---
 

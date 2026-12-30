@@ -1,6 +1,5 @@
 ---
 
-import ButtonTag from "@/components/common/ButtonTag.astro";
 import WidgetLayout from "@/components/common/WidgetLayout.astro";
 import { sidebarLayoutConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
@@ -30,11 +29,18 @@ const className = Astro.props.class;
 const style = Astro.props.style;
 ---
 <WidgetLayout name={i18n(I18nKey.tags)} id="tags" isCollapsed={isCollapsed} collapsedHeight={COLLAPSED_HEIGHT} useExpandedButtonSpacing={true} class={className} style={style}>
-    <div class="flex gap-2 flex-wrap">
-        {tags.map(t => (
-            <ButtonTag href={getTagUrl(t.name)} label={`View all posts with the ${t.name.trim()} tag`}>
-                {t.name.trim()}
-            </ButtonTag>
+    <div class="flex flex-wrap gap-1.5">
+        {tags.map((t) => (
+            <a
+                href={getTagUrl(t.name)}
+                aria-label={`View all posts with the ${t.name.trim()} tag`}
+                class="group inline-flex max-w-full items-center gap-1 rounded-full bg-(--btn-regular-bg) px-2.5 py-1 text-xs font-medium text-(--btn-content) transition-colors hover:bg-(--primary) hover:text-white dark:hover:text-black/70"
+            >
+                <span class="truncate">#{t.name.trim()}</span>
+                <span class="rounded-full bg-black/10 px-1.5 text-[10px] font-semibold tabular-nums opacity-70 dark:bg-white/15">
+                    {t.count}
+                </span>
+            </a>
         ))}
     </div>
 </WidgetLayout>

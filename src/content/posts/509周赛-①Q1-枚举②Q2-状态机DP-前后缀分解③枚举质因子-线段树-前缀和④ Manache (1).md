@@ -3,8 +3,8 @@ title: "[算法训练] 509周赛-①Q1-枚举②Q2-状态机DP/前后缀分解�
 published: 2026-07-05
 description: LeetCode509周赛
 image: ./cover.jpg
-tags: [算法训练,LeetCode周赛]
-category: 算法训练
+tags: [LeetCode]
+category: 算法竞赛/算法训练
 draft: False
 ---
 

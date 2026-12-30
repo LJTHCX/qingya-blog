@@ -49,9 +49,14 @@ html {
     scroll-behavior: smooth;
 }
 
-/* 站点字体切换（右上角显示设置 → 字体）；未选择时保持默认字体 */
+/* 默认正文字体：楷体（可在右上角显示设置 → 字体中切换） */
+body {
+    font-family: "Kaiti SC", "KaiTi", "STKaiti", "BiauKai", "LXGW WenKai", serif;
+}
+
+/* 右上角显示设置中显式选择的字体覆盖默认楷体 */
 html[data-site-font] body {
-    font-family: var(--site-font-family), var(--font-sans);
+    font-family: var(--site-font-family);
 }
 
 /* 页面顶部渐变高光效果 */

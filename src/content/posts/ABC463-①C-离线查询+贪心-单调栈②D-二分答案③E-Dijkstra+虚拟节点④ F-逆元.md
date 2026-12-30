@@ -3,8 +3,8 @@ title: "[算法训练] ABC463-①C-离线查询+贪心/单调栈②D-二分答�
 published: 2026-06-21
 description: ABC463
 image: ./cover.jpg
-tags: [算法训练,AtCoder,ABC]
-category: 算法训练
+tags: [AtCoder]
+category: 算法竞赛/算法训练
 draft: False
 ---
 

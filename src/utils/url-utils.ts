@@ -41,6 +41,35 @@ export function getCategoryUrl(category: string | null): string {
 	return url(`/archive/?category=${encodeURIComponent(category.trim())}`);
 }
 
+/**
+ * 分类支持两级写法（如 "算法竞赛/Codeforces"）。
+ * 展示时只取最后一级名称，链接与筛选仍使用完整分类名。
+ */
+export function getCategoryDisplayName(
+	category: string | null | undefined,
+): string {
+	if (!category) return "";
+	const parts = category
+		.split("/")
+		.map((part) => part.trim())
+		.filter(Boolean);
+	return parts.length > 0 ? parts[parts.length - 1] : category.trim();
+}
+
+/**
+ * 取分类的父级名称（无父级时返回空字符串）
+ */
+export function getCategoryParentName(
+	category: string | null | undefined,
+): string {
+	if (!category) return "";
+	const parts = category
+		.split("/")
+		.map((part) => part.trim())
+		.filter(Boolean);
+	return parts.length > 1 ? parts.slice(0, -1).join(" / ") : "";
+}
+
 export function getDir(path: string): string {
 	// 移除文件扩展名
 	const pathWithoutExt = removeFileExtension(path);

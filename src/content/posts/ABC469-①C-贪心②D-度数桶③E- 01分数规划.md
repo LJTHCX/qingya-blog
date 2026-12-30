@@ -3,8 +3,8 @@ title: "[算法训练] ABC469-①C-贪心②D-度数桶③E-01分数规划"
 published: 2026-08-02
 description: ABC469
 image: ./cover.jpg
-tags: [算法训练,AtCoder,ABC]
-category: 算法训练
+tags: [AtCoder]
+category: 算法竞赛/算法训练
 draft: False
 ---
 

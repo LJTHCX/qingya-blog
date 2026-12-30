@@ -17,6 +17,13 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 		// 归档
 		LinkPreset.Archive,
 
+		// 时间轴
+		{
+			name: "时间轴",
+			url: "/timeline/",
+			icon: "material-symbols:timeline",
+		},
+
 		// Games 游戏库
 		{
 			name: "Games",

@@ -1,0 +1,571 @@
+---
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { getSortedPostsList, type PostForList } from "@/utils/content-utils";
+import {
+	getCategoryDisplayName,
+	getCategoryUrl,
+	getPostUrlBySlug,
+} from "@/utils/url-utils";
+
+const title = "时间轴";
+const description = "按时间顺序回顾博客的全部文章。";
+
+// 按发布时间由近到远排列（不受置顶影响）
+const posts = (await getSortedPostsList())
+	.slice()
+	.sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+
+function pad(value: number): string {
+	return String(value).padStart(2, "0");
+}
+
+function monthKey(date: Date): string {
+	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}`;
+}
+
+// ---- 写作日历：每年每月的发文数量 ----
+const monthCounts = new Map<string, number>();
+for (const post of posts) {
+	const key = monthKey(post.data.published);
+	monthCounts.set(key, (monthCounts.get(key) || 0) + 1);
+}
+
+const postYears = posts.map((post) => post.data.published.getFullYear());
+const maxYear = postYears.length > 0 ? Math.max(...postYears) : new Date().getFullYear();
+const minYear = postYears.length > 0 ? Math.min(...postYears) : maxYear;
+
+type CalendarMonth = { month: number; key: string; count: number };
+type CalendarYear = { year: number; months: CalendarMonth[] };
+const calendarYears: CalendarYear[] = [];
+for (let year = maxYear; year >= minYear; year--) {
+	calendarYears.push({
+		year,
+		months: Array.from({ length: 12 }, (_, index) => {
+			const month = index + 1;
+			const key = `${year}-${pad(month)}`;
+			return { month, key, count: monthCounts.get(key) || 0 };
+		}),
+	});
+}
+
+function getTier(count: number): number {
+	if (count <= 0) return 0;
+	if (count === 1) return 1;
+	if (count === 2) return 2;
+	if (count <= 5) return 3;
+	return 4;
+}
+
+const yearRange =
+	minYear === maxYear ? String(minYear) : `${minYear}–${maxYear}`;
+
+// ---- 时间轴：年份 → 月份 → 文章 ----
+type MonthGroup = {
+	key: string;
+	month: number;
+	posts: PostForList[];
+};
+type YearGroup = {
+	year: number;
+	count: number;
+	months: MonthGroup[];
+};
+
+const yearGroups: YearGroup[] = [];
+for (const post of posts) {
+	const date = post.data.published;
+	const year = date.getFullYear();
+	const month = date.getMonth() + 1;
+	const key = `${year}-${pad(month)}`;
+
+	let yearGroup = yearGroups.find((item) => item.year === year);
+	if (!yearGroup) {
+		yearGroup = { year, count: 0, months: [] };
+		yearGroups.push(yearGroup);
+	}
+	yearGroup.count++;
+
+	let monthGroup = yearGroup.months.find((item) => item.key === key);
+	if (!monthGroup) {
+		monthGroup = { key, month, posts: [] };
+		yearGroup.months.push(monthGroup);
+	}
+	monthGroup.posts.push(post);
+}
+
+function formatMonthDay(date: Date): string {
+	return `${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+---
+
+<MainGridLayout title={title} description={description}>
+  <div class="card-base p-5 md:p-8 onload-animation" data-pagefind-ignore>
+    <!-- 概览 -->
+    <header class="mb-6 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-neutral-500 dark:text-neutral-400">
+      <span>
+        <strong class="text-[1.05rem] font-bold text-neutral-800 dark:text-neutral-100">{posts.length}</strong>
+        篇文章
+      </span>
+      <span>
+        <strong class="text-[1.05rem] font-bold text-neutral-800 dark:text-neutral-100">{yearRange}</strong>
+        年
+      </span>
+    </header>
+
+    <!-- 写作日历 -->
+    <section class="archive-calendar" aria-labelledby="calendar-title">
+      <div class="mb-3 flex items-center justify-between gap-4">
+        <h2 id="calendar-title" class="text-base font-bold text-neutral-800 dark:text-neutral-100">
+          写作日历
+        </h2>
+        <div
+          class="flex items-center gap-1 text-[0.6875rem] text-neutral-400 dark:text-neutral-500"
+          aria-hidden="true"
+        >
+          <span class="mx-0.5">少</span>
+          {[0, 1, 2, 3, 4].map((tier) => (
+            <span class="calendar-cell calendar-legend-cell" data-tier={tier}></span>
+          ))}
+          <span class="mx-0.5">多</span>
+        </div>
+      </div>
+
+      <div class="calendar-grid">
+        <div class="calendar-row calendar-month-labels" aria-hidden="true">
+          <span></span>
+          {Array.from({ length: 12 }, (_, index) => (
+            <span>{index + 1}</span>
+          ))}
+        </div>
+
+        {calendarYears.map((row) => (
+          <div class="calendar-row">
+            <a
+              class="calendar-year"
+              href={`#year-${row.year}`}
+              aria-label={`跳到 ${row.year} 年`}
+            >
+              {row.year}
+            </a>
+            {row.months.map((month) =>
+              month.count > 0 ? (
+                <a
+                  class="calendar-cell"
+                  data-tier={getTier(month.count)}
+                  href={`#month-${month.key}`}
+                  title={`${row.year} 年 ${month.month} 月 · ${month.count} 篇`}
+                  aria-label={`${row.year} 年 ${month.month} 月 · ${month.count} 篇`}
+                ></a>
+              ) : (
+                <span
+                  class="calendar-cell"
+                  data-tier="0"
+                  title={`${row.year} 年 ${month.month} 月 · 0 篇`}
+                ></span>
+              ),
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- 时间轴 -->
+    <div class="argon-timeline">
+      {yearGroups.map((group) => (
+        <section class="timeline-year-group" id={`year-${group.year}`} tabindex="-1">
+          <div class="timeline-node timeline-node-year">
+            <h2 class="timeline-time timeline-year">{group.year}</h2>
+            <div class="timeline-year-meta">
+              <span>{group.count} 篇文章</span>
+            </div>
+          </div>
+
+          {group.months.map((month) => (
+            <div class="timeline-month-group" id={`month-${month.key}`} tabindex="-1">
+              <div class="timeline-node timeline-node-month">
+                <h3 class="timeline-time timeline-month">{month.month}月</h3>
+              </div>
+
+              {month.posts.map((post) => (
+                <div class="timeline-node timeline-node-post">
+                  <time
+                    class="timeline-time timeline-date"
+                    datetime={post.data.published.toISOString().slice(0, 10)}
+                  >
+                    {formatMonthDay(post.data.published)}
+                  </time>
+                  <div class="timeline-card">
+                    <a
+                      class="timeline-title"
+                      href={getPostUrlBySlug(post.id)}
+                      title={post.data.title}
+                    >
+                      {post.data.title}
+                    </a>
+                    {post.data.category && (
+                      <a
+                        class="timeline-category"
+                        href={getCategoryUrl(post.data.category)}
+                        title={`查看分类：${getCategoryDisplayName(post.data.category)}`}
+                      >
+                        {getCategoryDisplayName(post.data.category)}
+                      </a>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ))}
+        </section>
+      ))}
+    </div>
+  </div>
+</MainGridLayout>
+
+<style>
+  /* ── 写作日历 ───────────────────────────────────────── */
+  .archive-calendar {
+    margin-bottom: 2.25rem;
+    --petal-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Cpath d='M10 24C4.6 20.4.4 14 1.3 7.9 2 3.3 5.4.6 8.7 1.3L10 4.1l1.3-2.8c3.3-.7 6.7 2 7.4 6.6.9 6.1-3.3 12.5-8.7 16.1Z'/%3E%3C/svg%3E");
+  }
+
+  .calendar-grid {
+    display: grid;
+    gap: 5px;
+  }
+
+  .calendar-row {
+    display: grid;
+    grid-template-columns: 3rem repeat(12, minmax(0, 1fr));
+    align-items: center;
+    gap: 5px;
+  }
+
+  .calendar-month-labels {
+    color: rgb(163 163 163);
+    font-size: 0.6875rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dark .calendar-month-labels {
+    color: rgb(115 115 115);
+  }
+
+  .calendar-year {
+    color: rgb(115 115 115);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    transition: color 0.16s ease;
+  }
+
+  .dark .calendar-year {
+    color: rgb(163 163 163);
+  }
+
+  .calendar-year:hover,
+  .calendar-year:focus-visible {
+    color: var(--primary);
+  }
+
+  .calendar-cell {
+    display: block;
+    height: 18px;
+    border-radius: 4px;
+    background: var(--btn-regular-bg);
+  }
+
+  .calendar-cell[data-tier="1"] {
+    background: color-mix(in oklab, var(--primary) 22%, var(--btn-regular-bg));
+  }
+
+  .calendar-cell[data-tier="2"] {
+    background: color-mix(in oklab, var(--primary) 42%, var(--btn-regular-bg));
+  }
+
+  .calendar-cell[data-tier="3"] {
+    background: color-mix(in oklab, var(--primary) 68%, var(--btn-regular-bg));
+  }
+
+  .calendar-cell[data-tier="4"] {
+    position: relative;
+    background: var(--primary);
+  }
+
+  .calendar-cell[data-tier="4"]::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 10px;
+    height: 12px;
+    transform: translate(-50%, -50%) rotate(-18deg);
+    background: rgb(255 255 255 / 0.9);
+    -webkit-mask: var(--petal-mask) center / contain no-repeat;
+    mask: var(--petal-mask) center / contain no-repeat;
+  }
+
+  a.calendar-cell {
+    transition: transform 0.16s ease;
+  }
+
+  a.calendar-cell:hover {
+    transform: scale(1.18);
+    box-shadow: 0 2px 8px -2px color-mix(in oklab, var(--primary) 50%, transparent);
+  }
+
+  a.calendar-cell:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  .calendar-legend-cell {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+  }
+
+  .calendar-legend-cell[data-tier]::after {
+    display: none;
+  }
+
+  /* ── 时间轴 ────────────────────────────────────────── */
+  .argon-timeline {
+    position: relative;
+    margin-left: 6.25rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0.5rem;
+    padding-left: 1.75rem;
+    border-left: 3px solid color-mix(in oklab, var(--primary) 24%, transparent);
+  }
+
+  .timeline-year-group,
+  .timeline-month-group {
+    scroll-margin-top: 5.5rem;
+  }
+
+  .timeline-node {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .timeline-time {
+    position: absolute;
+    left: -8rem;
+    width: 5.25rem;
+    text-align: right;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    color: rgb(115 115 115);
+    user-select: none;
+  }
+
+  .dark .timeline-time {
+    color: rgb(163 163 163);
+  }
+
+  .timeline-node-year {
+    min-height: 2rem;
+    margin-top: 1.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .timeline-year-group:first-child .timeline-node-year {
+    margin-top: 0;
+  }
+
+  .timeline-year {
+    color: var(--primary);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .timeline-node-year::before {
+    content: "";
+    position: absolute;
+    left: calc(-1.75rem - 9.5px);
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    border: 3.5px solid var(--primary);
+    background: var(--card-bg);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 16%, transparent);
+    box-sizing: border-box;
+  }
+
+  .timeline-year-meta {
+    padding-left: 0.25rem;
+    font-size: 0.8125rem;
+    color: rgb(163 163 163);
+  }
+
+  .dark .timeline-year-meta {
+    color: rgb(115 115 115);
+  }
+
+  .timeline-node-month {
+    min-height: 1.5rem;
+    margin-top: 0.9rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .timeline-month {
+    color: rgb(64 64 64);
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .dark .timeline-month {
+    color: rgb(212 212 212);
+  }
+
+  .timeline-node-month::before {
+    content: "";
+    position: absolute;
+    left: calc(-1.75rem - 7px);
+    width: 11px;
+    height: 11px;
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--primary) 78%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 14%, transparent);
+  }
+
+  .timeline-node-post {
+    margin-bottom: 0.75rem;
+  }
+
+  .timeline-node-post::before {
+    content: "";
+    position: absolute;
+    left: calc(-1.75rem - 6px);
+    width: 9px;
+    height: 9px;
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--primary) 55%, transparent);
+    transition:
+      transform 0.2s ease,
+      background-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .timeline-node-post:hover::before {
+    background: var(--primary);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 20%, transparent);
+    transform: scale(1.35);
+  }
+
+  .timeline-card {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 0.75rem 1.125rem;
+    border: 1px solid color-mix(in oklab, var(--line-divider) 100%, transparent);
+    border-radius: 0.625rem;
+    background: color-mix(in oklab, var(--btn-regular-bg) 55%, var(--card-bg));
+    transition:
+      transform 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .timeline-node-post:hover .timeline-card {
+    border-color: color-mix(in oklab, var(--primary) 45%, transparent);
+    background: var(--card-bg);
+    box-shadow: 0 6px 18px -10px color-mix(in oklab, var(--primary) 35%, transparent);
+    transform: translateX(4px);
+  }
+
+  .timeline-title {
+    color: rgb(38 38 38);
+    font-size: 0.95rem;
+    font-weight: 500;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    transition: color 0.16s ease;
+  }
+
+  .dark .timeline-title {
+    color: rgb(229 229 229);
+  }
+
+  .timeline-title:hover,
+  .timeline-node-post:hover .timeline-title {
+    color: var(--primary);
+  }
+
+  .timeline-category {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 0.15rem 0.55rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    color: var(--primary);
+    background: color-mix(in oklab, var(--primary) 10%, transparent);
+    transition:
+      background-color 0.16s ease,
+      color 0.16s ease;
+  }
+
+  .timeline-category:hover {
+    background: var(--primary);
+    color: white;
+  }
+
+  @media (max-width: 640px) {
+    .calendar-row {
+      grid-template-columns: 1.75rem repeat(12, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .calendar-cell {
+      aspect-ratio: 1;
+      height: auto;
+    }
+
+    .calendar-legend-cell {
+      aspect-ratio: auto;
+      height: 12px;
+    }
+
+    .argon-timeline {
+      margin-left: 4.25rem;
+      padding-left: 1.15rem;
+    }
+
+    .timeline-time {
+      left: -5.5rem;
+      width: 3.75rem;
+      font-size: 0.75rem;
+    }
+
+    .timeline-year {
+      font-size: 1.25rem;
+    }
+
+    .timeline-node-year::before {
+      left: calc(-1.15rem - 9.5px);
+    }
+
+    .timeline-node-month::before {
+      left: calc(-1.15rem - 7px);
+    }
+
+    .timeline-node-post::before {
+      left: calc(-1.15rem - 6px);
+    }
+
+    .timeline-card {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.35rem;
+      padding: 0.625rem 0.875rem;
+    }
+  }
+</style>

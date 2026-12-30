@@ -3,8 +3,8 @@ title: "[算法训练] AWC68-①并查集②Dijkstra最短路③二维前缀和+
 published: 2026-05-13
 description: AWC68
 image: ./cover.jpg
-tags: [算法训练,AtCoder,AWC]
-category: 算法训练
+tags: [AtCoder]
+category: 算法竞赛/算法训练
 draft: False
 ---
 

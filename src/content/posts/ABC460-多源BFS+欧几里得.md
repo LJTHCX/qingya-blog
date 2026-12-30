@@ -3,8 +3,8 @@ title: "[算法训练] ABC460-①多源BFS②欧几里得"
 published: 2026-06-01
 description: ABC457
 image: ./cover.jpg
-tags: [算法训练,AtCoder,ABC]
-category: 算法训练
+tags: [AtCoder]
+category: 算法竞赛/算法训练
 draft: False
 ---
 

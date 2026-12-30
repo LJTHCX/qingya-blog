@@ -3,8 +3,8 @@ title: "[算法训练] 185双周赛-①Q1-构造②Q2-差分+贪心③Q3-DFS④Q
 published: 2026-06-21
 description: LeetCode185双周赛
 image: ./cover.jpg
-tags: [算法训练,LeetCode周赛]
-category: 算法训练
+tags: [LeetCode]
+category: 算法竞赛/算法训练
 draft: False
 ---
 

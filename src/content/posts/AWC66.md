@@ -3,8 +3,8 @@ title: "[算法训练] AWC66-①二分答案②状压DP"
 published: 2026-05-11
 description: AWC66
 image: ./cover.jpg
-tags: [算法训练,AtCoder,AWC]
-category: 算法训练
+tags: [AtCoder]
+category: 算法竞赛/算法训练
 draft: False
 ---
 

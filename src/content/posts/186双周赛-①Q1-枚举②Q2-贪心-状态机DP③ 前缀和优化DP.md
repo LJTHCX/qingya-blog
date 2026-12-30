@@ -3,8 +3,8 @@ title: "[算法训练] 186双周赛-①Q1-枚举②Q2-贪心/状态机DP③前�
 published: 2026-07-05
 description: LeetCode186双周赛
 image: ./cover.jpg
-tags: [算法训练,LeetCode周赛]
-category: 算法训练
+tags: [LeetCode]
+category: 算法竞赛/算法训练
 draft: False
 ---
 

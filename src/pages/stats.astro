@@ -13,7 +13,9 @@ const posts = await getSortedPosts();
 const categories = await getCategoryList();
 const tags = await getTagList();
 const postCount = posts.length;
-const categoryCount = categories.length;
+const categoryCount = new Set(
+	categories.map((c) => c.name.split("/")[0].trim()),
+).size;
 const tagCount = tags.length;
 const totalWords = posts.reduce((sum, post) => sum + countPostWords(post.body), 0);
 ---

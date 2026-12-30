@@ -52,7 +52,15 @@ function formatTag(tagList: string[]) {
 
 function formatFilterValues(filter: ActiveFilter) {
 	const prefix = filter.labelKey === I18nKey.tags ? "#" : "";
-	return filter.values.map((value) => `${prefix}${value}`).join(" / ");
+	const values = filter.values.map((value) => {
+		if (filter.labelKey !== I18nKey.categories) return value;
+		const parts = value
+			.split("/")
+			.map((part) => part.trim())
+			.filter(Boolean);
+		return parts.length > 0 ? parts[parts.length - 1] : value;
+	});
+	return values.map((value) => `${prefix}${value}`).join(" / ");
 }
 
 function resolvePrimaryFilter(filters: ActiveFilter[]) {

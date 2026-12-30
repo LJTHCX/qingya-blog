@@ -3,8 +3,8 @@ title: "[算法训练] vp1076Div3-①B-贪心②C-贪心+前缀和③D-二分④
 published: 2026-07-29
 description: 1076Div3
 image: ./cover.jpg
-tags: [算法训练,Codeforces,Div3,vp]
-category: 算法训练
+tags: [Codeforces]
+category: 算法竞赛/算法训练
 draft: False
 ---
 

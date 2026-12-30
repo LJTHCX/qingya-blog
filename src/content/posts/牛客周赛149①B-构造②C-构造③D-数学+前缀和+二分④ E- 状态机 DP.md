@@ -3,8 +3,8 @@ title: "[算法训练] 牛客周赛149①B-构造②C-构造③D-数学+前缀�
 published: 2026-06-24
 description: 牛客周赛149
 image: ./cover.jpg
-tags: [算法训练,nowcoder周赛]
-category: 算法训练
+tags: [牛客]
+category: 算法竞赛/算法训练
 draft: False
 ---
 

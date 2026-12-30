@@ -3,8 +3,8 @@ title: "[算法训练] AWC65-①曼哈顿距离②二维前缀和/双端队列�
 published: 2026-05-08
 description: AWC65
 image: ./cover.jpg
-tags: [算法训练,AtCoder,AWC]
-category: 算法训练
+tags: [AtCoder]
+category: 算法竞赛/算法训练
 draft: False
 ---
 

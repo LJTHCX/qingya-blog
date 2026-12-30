@@ -4,7 +4,11 @@ import { commentConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
-import { getCategoryUrl, getTagUrl } from "@/utils/url-utils";
+import {
+	getCategoryDisplayName,
+	getCategoryUrl,
+	getTagUrl,
+} from "@/utils/url-utils";
 
 export interface Props {
 	published: Date;
@@ -37,6 +41,7 @@ const {
 	showTags = true,
 	customPath,
 	pinned,
+	minutes,
 } = Astro.props;
 
 const path = customPath || (id ? `/posts/${id}` : "");
@@ -88,6 +93,18 @@ const path = customPath || (id ? `/posts/${id}` : "");
     )
   }
 
+  <!-- reading time (optional, 仅列表卡片传入) -->
+  {
+    typeof minutes === "number" && minutes > 0 && (
+      <div class="flex items-center">
+        <div class="meta-icon">
+          <Icon name="material-symbols:schedule-rounded" class="text-xl" />
+        </div>
+        <span class="text-50 text-sm font-medium">{minutes} 分钟</span>
+      </div>
+    )
+  }
+
   <!-- categories -->
   <div class="flex items-center">
     <div class="meta-icon">
@@ -97,10 +114,9 @@ const path = customPath || (id ? `/posts/${id}` : "");
       <a
         href={getCategoryUrl(category || "")}
         aria-label={`View all posts in the ${category} category`}
-        class="link-lg transition text-50 text-sm font-medium
-                            hover:text-(--primary) dark:hover:text-(--primary) whitespace-nowrap"
+        class="inline-flex items-center rounded-full bg-(--primary)/10 px-2.5 py-1 text-xs font-semibold text-(--primary) transition-colors hover:bg-(--primary) hover:text-white dark:hover:text-black/70 whitespace-nowrap"
       >
-        {category || i18n(I18nKey.uncategorized)}
+        {getCategoryDisplayName(category) || i18n(I18nKey.uncategorized)}
       </a>
     </div>
   </div>

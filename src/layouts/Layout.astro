@@ -24,7 +24,7 @@ import {
 import { defaultFavicons } from "@/constants/icon";
 import type { Favicon } from "@/types/config";
 import { getDefaultBackground, isHomePage } from "@/utils/layout-utils";
-import { FONT_OPTIONS } from "@/utils/font-utils";
+import { DEFAULT_SITE_FONT, FONT_OPTIONS } from "@/utils/font-utils";
 import { url } from "@/utils/url-utils";
 
 import "@/styles/main.css";
@@ -513,10 +513,11 @@ const siteLang = lang.replace("_", "-");
     <!-- Font Manager -->
     <FontManager />
 
-    <!-- 站点字体切换：首屏即应用已选字体，避免闪烁 -->
+    <!-- 站点字体切换：首屏即应用已选字体（默认楷体），避免闪烁 -->
     <script
       is:inline
       define:vars={{
+        defaultSiteFont: DEFAULT_SITE_FONT,
         siteFontOptions: FONT_OPTIONS.map(({ id, stack, cssUrl }) => ({
           id,
           stack,
@@ -526,17 +527,16 @@ const siteLang = lang.replace("_", "-");
     >
       (function () {
         try {
-          var id = localStorage.getItem("siteFont");
-          if (!id || id === "system") return;
-          var font = null;
-          for (var i = 0; i < siteFontOptions.length; i++) {
-            if (siteFontOptions[i].id === id) {
-              font = siteFontOptions[i];
-              break;
+          var stored = localStorage.getItem("siteFont");
+          var findFont = function (id) {
+            for (var i = 0; i < siteFontOptions.length; i++) {
+              if (siteFontOptions[i].id === id) return siteFontOptions[i];
             }
-          }
+            return null;
+          };
+          var font = findFont(stored || defaultSiteFont) || findFont(defaultSiteFont);
           if (!font || !font.stack) return;
-          if (font.cssUrl) {
+          if (font.cssUrl && !document.querySelector('link[data-site-font="' + font.id + '"]')) {
             var link = document.createElement("link");
             link.rel = "stylesheet";
             link.href = font.cssUrl;

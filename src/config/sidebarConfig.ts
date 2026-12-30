@@ -77,8 +77,8 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 			showOnPostPage: true,
 			// 响应式配置
 			responsive: {
-				// 折叠阈值：当分类数量超过>5个时自动折叠
-				collapseThreshold: 5,
+				// 折叠阈值：当分类数量超过 10 个时自动折叠
+				collapseThreshold: 10,
 			},
 		},
 		{
@@ -92,8 +92,8 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 			showOnPostPage: true,
 			// 响应式配置
 			responsive: {
-				// 折叠阈值：当标签数量超过>10个时自动折叠
-				collapseThreshold: 10,
+				// 折叠阈值：当标签数量超过 20 个时自动折叠
+				collapseThreshold: 20,
 			},
 		},
 		{

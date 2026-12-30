@@ -3,8 +3,8 @@ title: "[算法训练] AWC69-①贪心+差分②区间覆盖+贪心③离线处�
 published: 2026-05-14
 description: AWC69
 image: ./cover.jpg
-tags: [算法训练,AtCoder,AWC]
-category: 算法训练
+tags: [AtCoder]
+category: 算法竞赛/算法训练
 draft: False
 ---
 Easy: A、B

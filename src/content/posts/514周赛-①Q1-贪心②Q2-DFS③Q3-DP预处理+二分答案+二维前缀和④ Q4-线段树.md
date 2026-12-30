@@ -3,8 +3,8 @@ title: "[算法训练] 514周赛-①Q1-贪心②Q2-DFS③Q3-DP预处理+二分�
 published: 2026-08-10
 description: LeetCode514周赛
 image: ./cover.jpg
-tags: [算法训练,LeetCode周赛]
-category: 算法训练
+tags: [LeetCode]
+category: 算法竞赛/算法训练
 draft: False
 ---
 

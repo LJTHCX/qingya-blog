@@ -3,8 +3,8 @@ title: "[算法训练] 1109Div3-①C-裴蜀原理/并查集②D-贪心/状态机
 published: 2026-07-20
 description: 1109Div3
 image: ./cover.jpg
-tags: [算法训练,Codeforces,Div3,vp]
-category: 算法训练
+tags: [Codeforces]
+category: 算法竞赛/算法训练
 draft: False
 ---
 

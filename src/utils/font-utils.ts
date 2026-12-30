@@ -4,7 +4,7 @@
 export type SiteFontOption = {
 	id: string;
 	label: string;
-	/** 预览/应用用的 font-family 栈；"system" 为空字符串表示恢复默认 */
+	/** 预览/应用用的 font-family 栈 */
 	stack: string;
 	/** 需要动态加载的远程字体样式表 */
 	cssUrl?: string;
@@ -12,8 +12,28 @@ export type SiteFontOption = {
 
 export const FONT_STORAGE_KEY = "siteFont";
 
+/** 默认字体：楷体 */
+export const DEFAULT_SITE_FONT = "kai";
+
 export const FONT_OPTIONS: SiteFontOption[] = [
-	{ id: "system", label: "默认字体", stack: "" },
+	{
+		id: "kai",
+		label: "楷体",
+		stack: '"Kaiti SC", "KaiTi", "STKaiti", "BiauKai", "LXGW WenKai", serif',
+	},
+	{
+		id: "wenkai",
+		label: "霞鹜文楷",
+		stack: '"LXGW WenKai", "Kaiti SC", KaiTi, STKaiti, serif',
+		cssUrl:
+			"https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css",
+	},
+	{
+		id: "system",
+		label: "系统字体",
+		stack:
+			'"Roboto", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
+	},
 	{
 		id: "misans",
 		label: "MiSans",
@@ -22,21 +42,9 @@ export const FONT_OPTIONS: SiteFontOption[] = [
 			"https://unpkg.com/misans@4.1.0/lib/Normal/MiSans-Regular.min.css",
 	},
 	{
-		id: "wenkai",
-		label: "霞鹜文楷",
-		stack: '"LXGW WenKai", "Kaiti SC", KaiTi, serif',
-		cssUrl:
-			"https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css",
-	},
-	{
 		id: "serif",
 		label: "宋体",
 		stack: '"Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, serif',
-	},
-	{
-		id: "kai",
-		label: "楷体",
-		stack: '"Kaiti SC", KaiTi, STKaiti, "LXGW WenKai", serif',
 	},
 	{
 		id: "mono",
@@ -46,20 +54,25 @@ export const FONT_OPTIONS: SiteFontOption[] = [
 ];
 
 export function getStoredSiteFont(): string {
-	if (typeof window === "undefined" || !window.localStorage) return "system";
+	if (typeof window === "undefined" || !window.localStorage) {
+		return DEFAULT_SITE_FONT;
+	}
 	try {
 		const stored = window.localStorage.getItem(FONT_STORAGE_KEY);
 		return stored && FONT_OPTIONS.some((font) => font.id === stored)
 			? stored
-			: "system";
+			: DEFAULT_SITE_FONT;
 	} catch {
-		return "system";
+		return DEFAULT_SITE_FONT;
 	}
 }
 
 export function applySiteFont(id: string): void {
 	if (typeof document === "undefined") return;
-	const option = FONT_OPTIONS.find((font) => font.id === id) || FONT_OPTIONS[0];
+	const option =
+		FONT_OPTIONS.find((font) => font.id === id) ||
+		FONT_OPTIONS.find((font) => font.id === DEFAULT_SITE_FONT) ||
+		FONT_OPTIONS[0];
 	const root = document.documentElement;
 
 	if (
@@ -73,13 +86,8 @@ export function applySiteFont(id: string): void {
 		document.head.appendChild(link);
 	}
 
-	if (!option.stack) {
-		delete root.dataset.siteFont;
-		root.style.removeProperty("--site-font-family");
-	} else {
-		root.dataset.siteFont = option.id;
-		root.style.setProperty("--site-font-family", option.stack);
-	}
+	root.dataset.siteFont = option.id;
+	root.style.setProperty("--site-font-family", option.stack);
 }
 
 export function setSiteFont(id: string): void {

@@ -3,8 +3,8 @@ title: "[算法训练] vp1072Div3-①A-数学②B-数学③C-DFS④D-组合数�
 published: 2026-08-01
 description: 1072Div3
 image: ./cover.jpg
-tags: [算法训练,Codeforces,Div3,vp]
-category: 算法训练
+tags: [Codeforces]
+category: 算法竞赛/算法训练
 draft: False
 ---
 

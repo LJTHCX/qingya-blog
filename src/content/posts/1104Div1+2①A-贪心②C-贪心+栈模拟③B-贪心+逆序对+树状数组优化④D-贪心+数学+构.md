@@ -3,8 +3,8 @@ title: "[算法训练] 1104-Div2①A-贪心②C-贪心+栈模拟③B-贪心+逆�
 published: 2026-06-19
 description: 1104Div2
 image: ./cover.jpg
-tags: [算法训练,Codeforces,Div2]
-category: 算法训练
+tags: [Codeforces]
+category: 算法竞赛/算法训练
 draft: False
 ---
 

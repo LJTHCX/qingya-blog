@@ -31,7 +31,12 @@ import {
 	setWallpaperMode,
 	setWavesEnabled,
 } from "@utils/setting-utils";
-import { FONT_OPTIONS, getStoredSiteFont, setSiteFont } from "@utils/font-utils";
+import {
+	DEFAULT_SITE_FONT,
+	FONT_OPTIONS,
+	getStoredSiteFont,
+	setSiteFont,
+} from "@utils/font-utils";
 import { onMount } from "svelte";
 import Icon from "@/components/common/Icon.svelte";
 import { backgroundWallpaper, siteConfig } from "@/config";
@@ -52,7 +57,7 @@ type OverlaySliderItem = {
 
 let hue = $state(getHue());
 const defaultHue = getDefaultHue();
-let siteFont = $state("system");
+let siteFont = $state(DEFAULT_SITE_FONT);
 let wallpaperMode: WALLPAPER_MODE = $state(backgroundWallpaper.mode);
 const defaultWallpaperMode = backgroundWallpaper.mode;
 let currentLayout: "list" | "grid" = $state("list");
@@ -202,7 +207,7 @@ function applyFontChoice(id: string) {
 }
 
 function resetFont() {
-	applyFontChoice("system");
+	applyFontChoice(DEFAULT_SITE_FONT);
 }
 
 function resetWallpaperMode() {
@@ -500,7 +505,7 @@ $effect(() => {
             >
                 字体
                 <button aria-label="Reset Font" class="btn-regular w-7 h-7 rounded-md active:scale-90"
-                        class:opacity-0={siteFont === "system"} class:pointer-events-none={siteFont === "system"} onclick={resetFont}>
+                        class:opacity-0={siteFont === DEFAULT_SITE_FONT} class:pointer-events-none={siteFont === DEFAULT_SITE_FONT} onclick={resetFont}>
                     <div class="text-(--btn-content)">
                         <Icon icon="fa7-solid:arrow-rotate-left" class="text-[0.875rem]"></Icon>
                     </div>

@@ -5,7 +5,7 @@ pinned: True
 password: "0000"
 description: Daily whispers
 image: ./cover.jpg
-tags: [随笔]
+tags: [杂感]
 category: 随笔
 draft: False
 ---

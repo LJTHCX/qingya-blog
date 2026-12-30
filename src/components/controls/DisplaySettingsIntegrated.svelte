@@ -31,6 +31,7 @@ import {
 	setWallpaperMode,
 	setWavesEnabled,
 } from "@utils/setting-utils";
+import { FONT_OPTIONS, getStoredSiteFont, setSiteFont } from "@utils/font-utils";
 import { onMount } from "svelte";
 import Icon from "@/components/common/Icon.svelte";
 import { backgroundWallpaper, siteConfig } from "@/config";
@@ -51,6 +52,7 @@ type OverlaySliderItem = {
 
 let hue = $state(getHue());
 const defaultHue = getDefaultHue();
+let siteFont = $state("system");
 let wallpaperMode: WALLPAPER_MODE = $state(backgroundWallpaper.mode);
 const defaultWallpaperMode = backgroundWallpaper.mode;
 let currentLayout: "list" | "grid" = $state("list");
@@ -135,12 +137,14 @@ let bannerSettingsIsDefault = $derived(
 		(!isBannerCarouselSwitchable ||
 			bannerCarouselEnabled === defaultBannerCarouselEnabled),
 );
+const showFontSettings = true;
 const hasAnyContent =
 	showThemeColor ||
 	isWallpaperSwitchable ||
 	allowLayoutSwitch ||
 	hasBannerSettings ||
-	hasOverlaySettings;
+	hasOverlaySettings ||
+	showFontSettings;
 
 let overlaySliderItems = $derived<OverlaySliderItem[]>([
 	{
@@ -190,6 +194,15 @@ let overlaySliderItems = $derived<OverlaySliderItem[]>([
 function resetHue() {
 	hue = getDefaultHue();
 	requestAnimationFrame(refreshAllRangeProgress);
+}
+
+function applyFontChoice(id: string) {
+	siteFont = id;
+	setSiteFont(id);
+}
+
+function resetFont() {
+	applyFontChoice("system");
 }
 
 function resetWallpaperMode() {
@@ -338,6 +351,9 @@ onMount(() => {
 	mounted = true;
 	checkScreenSize();
 
+	// 从localStorage读取已选字体
+	siteFont = getStoredSiteFont();
+
 	// 从localStorage读取保存的壁纸模式
 	wallpaperMode = getStoredWallpaperMode();
 
@@ -470,6 +486,50 @@ $effect(() => {
         <div class="w-full h-6 px-1 bg-[oklch(0.80_0.10_0)] dark:bg-[oklch(0.70_0.10_0)] rounded select-none">
             <input aria-label={i18n(I18nKey.themeColor)} type="range" min="0" max="360" bind:value={hue}
                    class="slider" id="colorSlider" step="5" style="width: 100%">
+        </div>
+    </div>
+    {/if}
+
+    <!-- Font Section -->
+    {#if showFontSettings}
+    <div class="mt-2 mb-2">
+        <div class="flex flex-row gap-2 mb-2 items-center justify-between">
+            <div class="flex gap-2 font-bold text-lg text-neutral-900 dark:text-neutral-100 transition relative ml-3
+                before:w-1 before:h-4 before:rounded-md before:bg-(--primary)
+                before:absolute before:-left-3 before:top-1/2 before:-translate-y-1/2"
+            >
+                字体
+                <button aria-label="Reset Font" class="btn-regular w-7 h-7 rounded-md active:scale-90"
+                        class:opacity-0={siteFont === "system"} class:pointer-events-none={siteFont === "system"} onclick={resetFont}>
+                    <div class="text-(--btn-content)">
+                        <Icon icon="fa7-solid:arrow-rotate-left" class="text-[0.875rem]"></Icon>
+                    </div>
+                </button>
+            </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+            {#each FONT_OPTIONS as font (font.id)}
+                <button
+                    type="button"
+                    aria-label={font.label}
+                    aria-pressed={siteFont === font.id}
+                    title={font.label}
+                    class="relative btn-regular rounded-md px-3 py-2 text-left transition-all active:scale-95"
+                    class:opacity-60={siteFont !== font.id}
+                    class:bg-(--btn-regular-bg-hover)={siteFont === font.id}
+                    onclick={() => applyFontChoice(font.id)}
+                >
+                    <span class="block truncate text-sm font-medium" style={font.stack ? `font-family: ${font.stack}` : undefined}>
+                        {font.label}
+                    </span>
+                    <span class="mt-0.5 block truncate text-[10px] text-neutral-400 dark:text-neutral-500" style={font.stack ? `font-family: ${font.stack}` : undefined}>
+                        字体预览 Aa 字
+                    </span>
+                    {#if siteFont === font.id}
+                        <Icon icon="material-symbols:check-circle" class="absolute right-1.5 top-1.5 text-[0.9rem] text-(--primary)" />
+                    {/if}
+                </button>
+            {/each}
         </div>
     </div>
     {/if}

@@ -24,6 +24,7 @@ import {
 import { defaultFavicons } from "@/constants/icon";
 import type { Favicon } from "@/types/config";
 import { getDefaultBackground, isHomePage } from "@/utils/layout-utils";
+import { FONT_OPTIONS } from "@/utils/font-utils";
 import { url } from "@/utils/url-utils";
 
 import "@/styles/main.css";
@@ -511,6 +512,42 @@ const siteLang = lang.replace("_", "-");
 
     <!-- Font Manager -->
     <FontManager />
+
+    <!-- 站点字体切换：首屏即应用已选字体，避免闪烁 -->
+    <script
+      is:inline
+      define:vars={{
+        siteFontOptions: FONT_OPTIONS.map(({ id, stack, cssUrl }) => ({
+          id,
+          stack,
+          cssUrl,
+        })),
+      }}
+    >
+      (function () {
+        try {
+          var id = localStorage.getItem("siteFont");
+          if (!id || id === "system") return;
+          var font = null;
+          for (var i = 0; i < siteFontOptions.length; i++) {
+            if (siteFontOptions[i].id === id) {
+              font = siteFontOptions[i];
+              break;
+            }
+          }
+          if (!font || !font.stack) return;
+          if (font.cssUrl) {
+            var link = document.createElement("link");
+            link.rel = "stylesheet";
+            link.href = font.cssUrl;
+            link.dataset.siteFont = font.id;
+            document.head.appendChild(link);
+          }
+          document.documentElement.dataset.siteFont = font.id;
+          document.documentElement.style.setProperty("--site-font-family", font.stack);
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body
     class="min-h-screen"

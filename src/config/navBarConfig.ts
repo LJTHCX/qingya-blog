@@ -65,6 +65,13 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 			// 根据配置决定是否添加赞助，在siteConfig关闭pages.sponsor时导航栏不显示赞助
 			...(siteConfig.pages.sponsor ? [LinkPreset.Sponsor] : []),
 
+			// 站点统计页面
+			{
+				name: "站点统计",
+				url: "/site-stats/",
+				icon: "material-symbols:monitoring",
+			},
+
 			// 关于页面
 			LinkPreset.About,
 		],

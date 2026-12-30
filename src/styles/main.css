@@ -49,6 +49,11 @@ html {
     scroll-behavior: smooth;
 }
 
+/* 站点字体切换（右上角显示设置 → 字体）；未选择时保持默认字体 */
+html[data-site-font] body {
+    font-family: var(--site-font-family), var(--font-sans);
+}
+
 /* 页面顶部渐变高光效果 */
 .top-gradient-highlight {
     position: fixed;

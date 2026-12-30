@@ -792,3 +792,27 @@ export type GalleryConfig = {
 	albums: GalleryAlbum[];
 	columnWidth?: number; // 瀑布流最小列宽(px)，默认 240，浏览器根据容器宽度自动计算列数
 };
+
+// 游戏状态：在玩 / 已通关 / 想玩 / 搁置
+export type GameStatus = "playing" | "completed" | "backlog" | "dropped";
+
+// 单款游戏（在 src/config/gamesConfig.ts 中自行填写，仅 name 必填）
+export type GameItem = {
+	name: string; // 游戏名称（必填）
+	cover?: string; // 封面图片：public 下的路径（如 "games/covers/xxx.jpg"）或图片外链；不填自动生成渐变封面
+	status?: GameStatus; // 游玩状态
+	platform?: string | string[]; // 平台，如 "PC" 或 ["PC", "Switch"]
+	rating?: number; // 个人评分 0–10
+	hours?: number; // 游玩时长（小时）
+	year?: number | string; // 发行年份
+	note?: string; // 一句话短评
+	link?: string; // 相关链接，有值时点击卡片跳转
+	tags?: string[]; // 标签
+};
+
+// Games 页面配置
+export type GamesConfig = {
+	title?: string; // 页面标题，默认 "Games"
+	description?: string; // 页面描述
+	games: GameItem[]; // 游戏列表
+};

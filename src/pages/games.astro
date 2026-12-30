@@ -1,0 +1,227 @@
+---
+import { Icon } from "astro-icon/components";
+import { gamesConfig } from "@/config/gamesConfig";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import type { GameStatus } from "@/types/config";
+import { url } from "@/utils/url-utils";
+
+const title = gamesConfig.title?.trim() || "Games";
+
+const statusMeta: Record<
+	GameStatus,
+	{ label: string; badge: string; dot: string }
+> = {
+	playing: {
+		label: "在玩",
+		badge:
+			"bg-emerald-500/15 text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-300",
+		dot: "bg-emerald-500",
+	},
+	completed: {
+		label: "已通关",
+		badge: "bg-sky-500/15 text-sky-700 dark:bg-sky-400/20 dark:text-sky-300",
+		dot: "bg-sky-500",
+	},
+	backlog: {
+		label: "想玩",
+		badge:
+			"bg-amber-500/15 text-amber-700 dark:bg-amber-400/20 dark:text-amber-300",
+		dot: "bg-amber-500",
+	},
+	dropped: {
+		label: "搁置",
+		badge:
+			"bg-neutral-500/15 text-neutral-600 dark:bg-neutral-400/20 dark:text-neutral-300",
+		dot: "bg-neutral-400",
+	},
+};
+
+function normalizePlatforms(platform?: string | string[]): string[] {
+	if (!platform) return [];
+	const list = Array.isArray(platform) ? platform : platform.split(/[,，/、|]/);
+	return list.map((p) => p.trim()).filter(Boolean);
+}
+
+function hashHue(text: string): number {
+	let hash = 0;
+	for (let i = 0; i < text.length; i++) {
+		hash = (hash * 31 + text.charCodeAt(i)) % 360;
+	}
+	return hash;
+}
+
+const games = (gamesConfig.games || [])
+	.filter((g) => g && typeof g.name === "string" && g.name.trim() !== "")
+	.map((game) => {
+		const name = game.name.trim();
+		const status = game.status && statusMeta[game.status] ? game.status : undefined;
+		const platforms = normalizePlatforms(game.platform);
+		const cover = game.cover
+			? /^https?:\/\//i.test(game.cover)
+				? game.cover
+				: url(game.cover.startsWith("/") ? game.cover : `/${game.cover}`)
+			: "";
+		const initial = Array.from(name)[0]?.toUpperCase() ?? "?";
+		const hue = hashHue(name);
+		const tags = (game.tags || []).map((t) => String(t).trim()).filter(Boolean);
+		return {
+			...game,
+			name,
+			status,
+			platforms,
+			cover,
+			initial,
+			hue,
+			tags,
+		};
+	});
+---
+
+<MainGridLayout title={title} description="">
+  <div class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32">
+    <div class="card-base z-10 px-6 py-6 md:px-9 md:py-8 relative w-full">
+      <!-- 页面标题 -->
+      <header class="mb-6 flex items-center gap-3">
+        <div
+          class="h-8 w-8 shrink-0 rounded-lg bg-(--primary) flex items-center justify-center text-white dark:text-black/70"
+        >
+          <Icon name="material-symbols:sports-esports" class="text-[1.5rem]" />
+        </div>
+        <h1 class="text-3xl font-bold text-neutral-900 dark:text-neutral-100">{title}</h1>
+      </header>
+
+      {games.length > 0 ? (
+        <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          {games.map((game) => {
+            const meta = game.status ? statusMeta[game.status] : null;
+            return (
+              <li
+                class="game-card group relative flex flex-col overflow-hidden rounded-2xl border border-(--line-divider) bg-(--card-bg) shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-(--primary)/50 hover:shadow-lg"
+              >
+                <!-- 封面 -->
+                <div class="relative aspect-[2/3] w-full overflow-hidden bg-neutral-100 dark:bg-white/5">
+                  {game.cover ? (
+                    <img
+                      src={game.cover}
+                      alt={game.name}
+                      loading="lazy"
+                      decoding="async"
+                      class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div
+                      class="relative flex h-full w-full items-center justify-center overflow-hidden transition-transform duration-500 group-hover:scale-105"
+                      style={`background: linear-gradient(135deg, hsl(${game.hue} 72% 60%) 0%, hsl(${(game.hue + 45) % 360} 68% 42%) 100%)`}
+                      aria-hidden="true"
+                    >
+                      <div class="absolute inset-0 bg-[radial-gradient(circle_at_28%_18%,rgba(255,255,255,0.38),transparent_58%)]">
+                      </div>
+                      <span class="select-none text-5xl font-black tracking-tight text-white/90 drop-shadow-md">
+                        {game.initial}
+                      </span>
+                      <Icon
+                        name="material-symbols:sports-esports"
+                        class="absolute -bottom-3 -right-3 text-[5.5rem] text-white/15"
+                      />
+                    </div>
+                  )}
+
+                  <!-- 状态徽章 -->
+                  {meta && (
+                    <span
+                      class={`absolute left-2 top-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold backdrop-blur-sm ${meta.badge}`}
+                    >
+                      <span class={`h-1.5 w-1.5 rounded-full ${meta.dot}`}></span>
+                      {meta.label}
+                    </span>
+                  )}
+
+                  <!-- 评分 -->
+                  {typeof game.rating === "number" && (
+                    <span class="absolute right-2 top-2 inline-flex items-center gap-0.5 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-bold text-amber-300 backdrop-blur-sm">
+                      <Icon name="material-symbols:star-rounded" class="text-[0.85rem]" />
+                      {game.rating.toFixed(1)}
+                    </span>
+                  )}
+                </div>
+
+                <!-- 信息 -->
+                <div class="flex flex-1 flex-col p-3">
+                  <h3 class="text-sm font-bold leading-snug text-neutral-800 transition-colors line-clamp-2 group-hover:text-(--primary) dark:text-neutral-100">
+                    {game.name}
+                  </h3>
+
+                  {(game.year || game.platforms.length > 0 || typeof game.hours === "number") && (
+                    <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+                      {game.year && <span class="tabular-nums">{game.year}</span>}
+                      {game.platforms.map((p) => (
+                        <span class="rounded-md bg-(--btn-regular-bg) px-1.5 py-0.5 text-[10px] font-medium text-(--btn-content)">
+                          {p}
+                        </span>
+                      ))}
+                      {typeof game.hours === "number" && (
+                        <span class="tabular-nums">{game.hours} 小时</span>
+                      )}
+                    </div>
+                  )}
+
+                  {game.note && (
+                    <p class="mt-1.5 text-xs leading-relaxed text-neutral-500 line-clamp-2 dark:text-neutral-400">
+                      {game.note}
+                    </p>
+                  )}
+
+                  {game.tags.length > 0 && (
+                    <div class="mt-2 flex flex-wrap gap-x-2 gap-y-1">
+                      {game.tags.map((tag) => (
+                        <span class="text-[10px] font-medium text-(--primary)">#{tag}</span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {game.link && (
+                  <a
+                    href={game.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="absolute inset-0 z-10"
+                    aria-label={`${game.name} 相关链接（新窗口打开）`}
+                  >
+                  </a>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <!-- 空状态：引导添加游戏 -->
+        <div class="flex flex-col items-center justify-center border-t border-(--line-divider) px-4 pt-12 pb-6 text-center">
+          <div
+            class="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-(--primary)/10 text-(--primary)"
+          >
+            <Icon name="material-symbols:sports-esports" class="text-[2rem]" />
+          </div>
+          <h2 class="text-xl font-bold text-neutral-800 dark:text-neutral-100">
+            还没有添加游戏
+          </h2>
+          <p class="mt-2 max-w-md text-sm leading-relaxed text-neutral-500 dark:text-neutral-400">
+            打开
+            <code
+              class="rounded bg-(--btn-regular-bg) px-1.5 py-0.5 font-mono text-[12px] text-(--primary)"
+              >src/config/gamesConfig.ts</code
+            >
+            的 <code class="font-mono text-[12px] text-(--primary)">games</code> 数组，填入游戏名称即可，
+            只有名称是必填项。
+          </p>
+          <pre
+            class="mt-5 overflow-x-auto rounded-xl border border-(--line-divider) bg-(--btn-regular-bg) px-4 py-3 text-left font-mono text-xs leading-relaxed text-neutral-600 dark:text-neutral-300"
+          ><code>{`games: [
+  { name: "艾尔登法环" },
+  { name: "塞尔达传说：旷野之息", status: "completed", rating: 9.5 },
+]`}</code></pre>
+        </div>
+      )}
+    </div>
+  </div>
+</MainGridLayout>

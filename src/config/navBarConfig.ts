@@ -16,6 +16,13 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 
 		// 归档
 		LinkPreset.Archive,
+
+		// Games 游戏库
+		{
+			name: "Games",
+			url: "/games/",
+			icon: "material-symbols:sports-esports",
+		},
 	];
 
 	// 根据配置决定是否添加友链，在siteConfig关闭pages.friends时导航栏不显示友链

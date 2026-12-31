@@ -77,6 +77,13 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 		icon: "material-symbols:monitoring",
 	});
 
+	// 年终总结（放在站点统计之后）
+	links.push({
+		name: "年终总结",
+		url: "/year-review/",
+		icon: "material-symbols:auto-awesome",
+	});
+
 	// 自定义导航栏链接,并且支持多级菜单
 	links.push({
 		name: "链接",

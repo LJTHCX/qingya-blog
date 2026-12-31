@@ -1,0 +1,724 @@
+{
+  "updatedAt": "2026-12-31",
+  "years": [
+    {
+      "year": 2026,
+      "qqmusic": {
+        "nickname": "waning",
+        "listenHours": 5210,
+        "listenSeconds": 18755834,
+        "songCount": 345,
+        "listenDays": 352,
+        "percentile": "99.98%",
+        "registerDate": "2018年3月4日",
+        "devices": [
+          "安卓移动端",
+          "PC"
+        ],
+        "firstListen": {
+          "date": "2026-05-10",
+          "name": "鸟之诗",
+          "artist": "花茶L",
+          "cover": "/year-review/q26-first-34zWx63ZWf6B2jpg.jpg"
+        },
+        "nightSong": {
+          "date": "2026-07-25 04:59:59",
+          "name": "Thunderstorm for Relaxing Sleep, Pt. 11",
+          "artist": "Sleepy Times",
+          "cover": "/year-review/q26-night-3muXqx4V8SSQ2jpg.jpg"
+        },
+        "topSongs": [
+          {
+            "name": "Thunderstorm for Relaxing Sleep, Pt. 11",
+            "artist": "Sleepy Times",
+            "cover": "/year-review/q26-song-3muXqx4V8SSQ2jpg.jpg",
+            "times": 14142,
+            "minutes": 34944
+          },
+          {
+            "name": "星河清梦",
+            "artist": "TLK天翔 / 寒柴",
+            "cover": "/year-review/q26-song-0Gr8TO1pAmwR3jpg.jpg",
+            "times": 5391,
+            "minutes": 18835
+          },
+          {
+            "name": "鸟之诗",
+            "artist": "花茶L",
+            "cover": "/year-review/q26-song-34zWx63ZWf6B2jpg.jpg",
+            "times": 9677,
+            "minutes": 17104
+          },
+          {
+            "name": "盛夏",
+            "artist": "毛不易",
+            "cover": "/year-review/q26-song-2YpJrS1ussoD3jpg.jpg",
+            "times": 3665,
+            "minutes": 17337
+          },
+          {
+            "name": "Change my future",
+            "artist": "倖田來未",
+            "cover": "/year-review/q26-song-27fd512zlKlN2jpg.jpg",
+            "times": 3256,
+            "minutes": 13211
+          },
+          {
+            "name": "笑顔",
+            "artist": "生物股长",
+            "cover": "/year-review/q26-song-3LecBu2n80aQ2jpg.jpg",
+            "times": 2528,
+            "minutes": 11869
+          },
+          {
+            "name": "toki",
+            "artist": "hideyuki hashimoto",
+            "cover": "/year-review/q26-song-0FhMzl2m3Fs62jpg.jpg",
+            "times": 3337,
+            "minutes": 5858
+          },
+          {
+            "name": "【钢琴】星之所在",
+            "artist": "",
+            "cover": "",
+            "times": 3128,
+            "minutes": 8595
+          }
+        ],
+        "topArtists": [
+          {
+            "name": "毛不易",
+            "pic": "/year-review/q26-artist-1BHDR33FZVZ07jpg.jpg",
+            "percent": "0.001%"
+          },
+          {
+            "name": "Sleepy Times",
+            "pic": "/year-review/q26-artist-2SpsUU3fZaM43jpg.jpg",
+            "percent": "0.5%"
+          },
+          {
+            "name": "TLK天翔",
+            "pic": "/year-review/q26-artist-11fyUA1H3ISc4jpg.jpg",
+            "percent": "0.1%"
+          },
+          {
+            "name": "寒柴",
+            "pic": "/year-review/q26-artist-2PVWDN3kBtTe0jpg.jpg",
+            "percent": "0.5%"
+          },
+          {
+            "name": "花茶L",
+            "pic": "/year-review/q26-artist-1jPHy80ycerw1jpg.jpg",
+            "percent": "0.05%"
+          },
+          {
+            "name": "倖田來未",
+            "pic": "/year-review/q26-artist-2MAxgC1o9CwB9jpg.jpg",
+            "percent": "0.05%"
+          },
+          {
+            "name": "丁勇岱",
+            "pic": "/year-review/q26-artist-3Ap3Vj0vjYwt2jpg.jpg",
+            "percent": "0.01%"
+          },
+          {
+            "name": "姜妍",
+            "pic": "/year-review/q26-artist-3J5BBZ1LPekJ3jpg.jpg",
+            "percent": "0.01%"
+          }
+        ],
+        "monthlyArtists": [
+          {
+            "month": "1月",
+            "name": "毛不易",
+            "pic": "/year-review/q26-m-1BHDR33FZVZ07jpg.jpg"
+          },
+          {
+            "month": "2月",
+            "name": "TLK天翔",
+            "pic": "/year-review/q26-m-11fyUA1H3ISc4jpg.jpg"
+          },
+          {
+            "month": "3月",
+            "name": "TLK天翔",
+            "pic": "/year-review/q26-m-11fyUA1H3ISc4jpg.jpg"
+          },
+          {
+            "month": "4月",
+            "name": "毛不易",
+            "pic": "/year-review/q26-m-1BHDR33FZVZ07jpg.jpg"
+          },
+          {
+            "month": "5月",
+            "name": "毛不易",
+            "pic": "/year-review/q26-m-1BHDR33FZVZ07jpg.jpg"
+          },
+          {
+            "month": "6月",
+            "name": "Sleepy Times",
+            "pic": "/year-review/q26-m-2SpsUU3fZaM43jpg.jpg"
+          },
+          {
+            "month": "7月",
+            "name": "Sleepy Times",
+            "pic": "/year-review/q26-m-2SpsUU3fZaM43jpg.jpg"
+          },
+          {
+            "month": "8月",
+            "name": "hideyuki hashimoto",
+            "pic": "/year-review/q26-m-2llBnF44LXaE3jpg.jpg"
+          },
+          {
+            "month": "9月",
+            "name": "生物股长",
+            "pic": "/year-review/q26-m-Dlry81NuWSO10jpg.jpg"
+          },
+          {
+            "month": "10月",
+            "name": "Sleepy Times",
+            "pic": "/year-review/q26-m-2SpsUU3fZaM43jpg.jpg"
+          },
+          {
+            "month": "11月",
+            "name": "毛不易",
+            "pic": "/year-review/q26-m-1BHDR33FZVZ07jpg.jpg"
+          },
+          {
+            "month": "12月",
+            "name": "Sleepy Times",
+            "pic": "/year-review/q26-m-2SpsUU3fZaM43jpg.jpg"
+          }
+        ],
+        "seasons": [
+          {
+            "season": "春",
+            "name": "星河清梦",
+            "artist": "TLK天翔 / 寒柴",
+            "cover": "/year-review/q26-season-0Gr8TO1pAmwR3jpg.jpg"
+          },
+          {
+            "season": "夏",
+            "name": "Thunderstorm for Relaxing Sleep, Pt. 11",
+            "artist": "Sleepy Times",
+            "cover": "/year-review/q26-season-3muXqx4V8SSQ2jpg.jpg"
+          },
+          {
+            "season": "秋",
+            "name": "笑顔",
+            "artist": "生物股长",
+            "cover": "/year-review/q26-season-3LecBu2n80aQ2jpg.jpg"
+          },
+          {
+            "season": "冬",
+            "name": "Thunderstorm for Relaxing Sleep, Pt. 11",
+            "artist": "Sleepy Times",
+            "cover": "/year-review/q26-season-3muXqx4V8SSQ2jpg.jpg"
+          }
+        ],
+        "genres": [
+          {
+            "name": "流行",
+            "percent": "26.90%"
+          },
+          {
+            "name": "轻音乐",
+            "percent": "22.83%"
+          },
+          {
+            "name": "影视原声",
+            "percent": "15.28%"
+          },
+          {
+            "name": "ACG",
+            "percent": "8.35%"
+          },
+          {
+            "name": "国风",
+            "percent": "3.47%"
+          },
+          {
+            "name": "先锋音乐",
+            "percent": "1.29%"
+          },
+          {
+            "name": "新世纪",
+            "percent": "0.39%"
+          },
+          {
+            "name": "摇滚",
+            "percent": "0.27%"
+          }
+        ],
+        "keywords": [
+          {
+            "word": "回答",
+            "times": 40306
+          },
+          {
+            "word": "再见",
+            "times": 19145
+          },
+          {
+            "word": "雪",
+            "times": 17931
+          },
+          {
+            "word": "生活",
+            "times": 17792
+          },
+          {
+            "word": "願い",
+            "times": 13925
+          },
+          {
+            "word": "青色",
+            "times": 12807
+          },
+          {
+            "word": "明天",
+            "times": 11346
+          },
+          {
+            "word": "梦想",
+            "times": 11292
+          }
+        ],
+        "persona": {
+          "age": 24.5,
+          "desc": "喜欢什么音乐，你不急着下结论",
+          "items": [
+            {
+              "topic": "年代考古深度",
+              "content": "2020年代",
+              "detail": "56.7%"
+            },
+            {
+              "topic": "青春主题浓度",
+              "content": "治愈",
+              "detail": "15001次"
+            },
+            {
+              "topic": "青春主题浓度",
+              "content": "爱情",
+              "detail": "7884次"
+            },
+            {
+              "topic": "流派先锋度",
+              "content": "流行",
+              "detail": "50.2%"
+            }
+          ],
+          "monthAge": [
+            21.1,
+            24.2,
+            24.4,
+            20.2,
+            20.7,
+            26.7,
+            26.6,
+            31,
+            23,
+            26.3,
+            23.7,
+            28.5
+          ]
+        },
+        "hourHeat": [
+          [
+            473491,
+            235382,
+            589177,
+            352937,
+            1028060
+          ],
+          [
+            484295,
+            208481,
+            562581,
+            349009,
+            1041520
+          ],
+          [
+            519550,
+            335241,
+            614868,
+            305208,
+            1125551
+          ],
+          [
+            465943,
+            288179,
+            546194,
+            313462,
+            1058064
+          ],
+          [
+            510749,
+            324809,
+            520066,
+            310709,
+            1032765
+          ],
+          [
+            478825,
+            254820,
+            487964,
+            268764,
+            1066446
+          ],
+          [
+            444845,
+            283871,
+            555313,
+            320781,
+            986104
+          ]
+        ]
+      },
+      "bilibili": {
+        "uname": "ju-lY_",
+        "uid": 558731950,
+        "level": 7,
+        "joinDate": "2020-04-28",
+        "visitDays": 364,
+        "watchMinutes": 81908,
+        "topPercent": 95,
+        "areas": [
+          {
+            "area": "游戏",
+            "score": 10
+          },
+          {
+            "area": "知识",
+            "score": 3
+          },
+          {
+            "area": "音乐",
+            "score": 3
+          },
+          {
+            "area": "科技数码",
+            "score": 1
+          },
+          {
+            "area": "动画",
+            "score": 1
+          },
+          {
+            "area": "影视",
+            "score": 1
+          }
+        ],
+        "favArea": {
+          "name": "游戏",
+          "minutes": 34268,
+          "beyond": 95,
+          "loopTimes": 1142,
+          "loopTitle": [
+            "相当于打了",
+            "局大乱斗"
+          ],
+          "favUp": "逍遥散人",
+          "favCover": "/year-review/bili-favup.jpg"
+        },
+        "tags": [
+          {
+            "tag": "赛事直播",
+            "minutes": 9599
+          },
+          {
+            "tag": "游戏实况",
+            "minutes": 7801
+          },
+          {
+            "tag": "逍遥散人",
+            "minutes": 6721
+          },
+          {
+            "tag": "散人",
+            "minutes": 6663
+          },
+          {
+            "tag": "王者荣耀",
+            "minutes": 6561
+          },
+          {
+            "tag": "电子竞技",
+            "minutes": 6387
+          }
+        ],
+        "topTag": {
+          "tag": "游戏实况",
+          "minutes": 7801
+        },
+        "topUp": {
+          "name": "逍遥散人",
+          "days": 324,
+          "video": "【散人】悬疑推理《加利宅邸悬案》 离奇连环杀人？（已完结）",
+          "views": 1443701,
+          "avatar": "/year-review/bili-up.jpg"
+        },
+        "mostRewatched": {
+          "title": "毛不易竟然翻唱过《你曾是少年》，感染力太强了，现场无修音，唱功竟然这么好",
+          "times": 51,
+          "up": "咪咕暴打柠檬",
+          "views": 58374,
+          "cover": "/year-review/bili-rewatch.jpg"
+        },
+        "ogv": {
+          "title": "中国奇谭2",
+          "minutes": 79,
+          "cover": "/year-review/bili-ogv.png"
+        },
+        "upInteractions": {
+          "2": 6630,
+          "3": 304,
+          "4": 19
+        },
+        "newLove": {
+          "name": "与山0v0",
+          "date": "8月10日",
+          "cover": "/year-review/bili-newlove.jpg"
+        },
+        "oldLove": {
+          "name": "左程云",
+          "coins": 19,
+          "cover": "/year-review/bili-oldlove.jpg"
+        },
+        "maybeLove": {
+          "name": "口袋迷ag",
+          "minutes": 2503,
+          "cover": "/year-review/bili-maybelove.jpg"
+        }
+      },
+      "bilibiliAvailable": true
+    },
+    {
+      "year": 2025,
+      "qqmusic": {
+        "nickname": "waning",
+        "listenHours": 3134,
+        "listenMinutes": 52,
+        "listenSeconds": 11285549,
+        "songCount": 395,
+        "listenDays": 335,
+        "percentile": "99.89%",
+        "registerDate": "2018年3月4日",
+        "devices": [
+          "安卓端",
+          "PAD端"
+        ],
+        "topArtist": {
+          "name": "毛不易",
+          "hours": 1190,
+          "rank": "0.01%",
+          "pic": "/year-review/q25-top-1BHDR33FZVZ07jpg.jpg"
+        },
+        "topSongs": [
+          {
+            "name": "看得最远的地方",
+            "artist": "毛不易",
+            "times": 3192,
+            "cover": "/year-review/q25-song-39nM8m1yhEnK1jpg.jpg"
+          },
+          {
+            "name": "未闻花名",
+            "artist": "dylanf",
+            "times": 2800,
+            "cover": "/year-review/q25-song-4THa8p0XSpZO1jpg.jpg"
+          },
+          {
+            "name": "春三月",
+            "artist": "司南",
+            "times": 2572,
+            "cover": "/year-review/q25-song-2x8bQj1EZryR1jpg.jpg"
+          },
+          {
+            "name": "借",
+            "artist": "毛不易",
+            "times": 2498,
+            "cover": "/year-review/q25-song-2iBxBy3bAmCx3jpg.jpg"
+          },
+          {
+            "name": "牧马城市",
+            "artist": "毛不易",
+            "times": 2141,
+            "cover": "/year-review/q25-song-1yHQzz2rm3lk1jpg.jpg"
+          },
+          {
+            "name": "打上花火",
+            "artist": "柳轻颂",
+            "times": 1526,
+            "cover": "/year-review/q25-song-0txu5s1Tm2Js1jpg.jpg"
+          },
+          {
+            "name": "一程山路",
+            "artist": "毛不易",
+            "times": 1721,
+            "cover": "/year-review/q25-song-1OFJ154OfZuW7jpg.jpg"
+          },
+          {
+            "name": "盛夏",
+            "artist": "毛不易",
+            "times": 1333,
+            "cover": "/year-review/q25-song-2YpJrS1ussoD3jpg.jpg"
+          }
+        ],
+        "topArtists": [
+          {
+            "name": "毛不易",
+            "pic": "/year-review/q25-artist-1BHDR33FZVZ07jpg.jpg",
+            "percent": ""
+          },
+          {
+            "name": "司南",
+            "pic": "/year-review/q25-artist-01CJGI3KUaN66jpg.jpg",
+            "percent": ""
+          },
+          {
+            "name": "dylanf",
+            "pic": "/year-review/q25-artist-3Cd2bv0Kjydf9jpg.jpg",
+            "percent": ""
+          },
+          {
+            "name": "张杰",
+            "pic": "/year-review/q25-artist-2azErJ0UcDN63jpg.jpg",
+            "percent": ""
+          },
+          {
+            "name": "卢润泽",
+            "pic": "/year-review/q25-artist-h99iR3UePbY20jpg.jpg",
+            "percent": ""
+          },
+          {
+            "name": "周传雄",
+            "pic": "/year-review/q25-artist-4NMZuf2BLjg86jpg.jpg",
+            "percent": ""
+          },
+          {
+            "name": "梨笑笑",
+            "pic": "/year-review/q25-artist-3eRJCY1cRj8J4jpg.jpg",
+            "percent": ""
+          },
+          {
+            "name": "PAMajor",
+            "pic": "/year-review/q25-artist-4b5IaR4dFIN61jpg.jpg",
+            "percent": ""
+          }
+        ],
+        "monthlyArtists": [
+          {
+            "month": "1月",
+            "name": "毛不易",
+            "pic": "/year-review/q25-m-1BHDR33FZVZ07jpg.jpg"
+          },
+          {
+            "month": "2月",
+            "name": "毛不易",
+            "pic": "/year-review/q25-m-1BHDR33FZVZ07jpg.jpg"
+          },
+          {
+            "month": "3月",
+            "name": "毛不易",
+            "pic": "/year-review/q25-m-1BHDR33FZVZ07jpg.jpg"
+          },
+          {
+            "month": "4月",
+            "name": "毛不易",
+            "pic": "/year-review/q25-m-1BHDR33FZVZ07jpg.jpg"
+          },
+          {
+            "month": "5月",
+            "name": "毛不易",
+            "pic": "/year-review/q25-m-1BHDR33FZVZ07jpg.jpg"
+          },
+          {
+            "month": "6月",
+            "name": "毛不易",
+            "pic": "/year-review/q25-m-1BHDR33FZVZ07jpg.jpg"
+          },
+          {
+            "month": "7月",
+            "name": "毛不易",
+            "pic": "/year-review/q25-m-1BHDR33FZVZ07jpg.jpg"
+          },
+          {
+            "month": "8月",
+            "name": "吴青峰",
+            "pic": "/year-review/q25-m-4COQ9L4X13uj7jpg.jpg"
+          },
+          {
+            "month": "9月",
+            "name": "毛不易",
+            "pic": "/year-review/q25-m-1BHDR33FZVZ07jpg.jpg"
+          },
+          {
+            "month": "10月",
+            "name": "毛不易",
+            "pic": "/year-review/q25-m-1BHDR33FZVZ07jpg.jpg"
+          },
+          {
+            "month": "11月",
+            "name": "毛不易",
+            "pic": "/year-review/q25-m-1BHDR33FZVZ07jpg.jpg"
+          },
+          {
+            "month": "12月",
+            "name": "毛不易",
+            "pic": "/year-review/q25-m-1BHDR33FZVZ07jpg.jpg"
+          }
+        ],
+        "seasons": [
+          {
+            "season": "春天",
+            "name": "看得最远的地方",
+            "artist": "毛不易",
+            "cover": "/year-review/q25-season-39nM8m1yhEnK1jpg.jpg"
+          },
+          {
+            "season": "夏天",
+            "name": "满天星辰不及你",
+            "artist": "范静如 / 胡轶涵",
+            "cover": "/year-review/q25-season-ublish7223835jpg.jpg"
+          },
+          {
+            "season": "秋天",
+            "name": "借",
+            "artist": "毛不易",
+            "cover": "/year-review/q25-season-2iBxBy3bAmCx3jpg.jpg"
+          },
+          {
+            "season": "冬天",
+            "name": "春三月",
+            "artist": "司南",
+            "cover": "/year-review/q25-season-2x8bQj1EZryR1jpg.jpg"
+          }
+        ],
+        "keywords": [
+          {
+            "word": "回答",
+            "times": 24155
+          },
+          {
+            "word": "天空",
+            "times": 15718
+          },
+          {
+            "word": "生活",
+            "times": 14805
+          }
+        ],
+        "peakDay": {
+          "date": "2025年11月12日",
+          "minutes": 87,
+          "title": "你的「音流极速日」",
+          "desc": "收听《一荤一素》、《群青》、《牧马城市》等，一共听了",
+          "content": "今天是你的快节奏专属日。那些跳跃的鼓点，像为心情安装了一个隐形加速器，让平淡的日常，忽然有了想跟着节奏摇摆的冲动。",
+          "bpm": 133
+        }
+      },
+      "bilibili": null,
+      "bilibiliAvailable": false
+    }
+  ]
+}

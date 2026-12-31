@@ -23,13 +23,6 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 			url: "/timeline/",
 			icon: "material-symbols:timeline",
 		},
-
-		// Games 游戏库
-		{
-			name: "Games",
-			url: "/games/",
-			icon: "material-symbols:sports-esports",
-		},
 	];
 
 	// 根据配置决定是否添加友链，在siteConfig关闭pages.friends时导航栏不显示友链
@@ -48,8 +41,12 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 		url: "/my/",
 		icon: "material-symbols:person",
 		children: [
-			// 根据配置决定是否添加相册，在siteConfig关闭pages.gallery时导航栏不显示相册
-			...(siteConfig.pages.gallery ? [LinkPreset.Gallery] : []),
+			// Games 游戏库
+			{
+				name: "Games",
+				url: "/games/",
+				icon: "material-symbols:sports-esports",
+			},
 
 			// 书库（手动维护的书单）
 			{
@@ -58,7 +55,7 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 				icon: "material-symbols:menu-book",
 			},
 
-			// 访问统计（与相册同级）
+			// 访问统计
 			{
 				name: "访问统计",
 				url: "/stats/",
@@ -67,28 +64,17 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 
 			// 根据配置决定是否添加番组计划，在siteConfig关闭pages.bangumi时导航栏不显示番组计划
 			...(siteConfig.pages.bangumi ? [LinkPreset.Bangumi] : []),
-		],
-	});
-
-	// 关于及其子菜单
-	links.push({
-		name: "关于",
-		url: "/content/",
-		icon: "material-symbols:info",
-		children: [
-			// 根据配置决定是否添加赞助，在siteConfig关闭pages.sponsor时导航栏不显示赞助
-			...(siteConfig.pages.sponsor ? [LinkPreset.Sponsor] : []),
-
-			// 站点统计页面
-			{
-				name: "站点统计",
-				url: "/site-stats/",
-				icon: "material-symbols:monitoring",
-			},
 
 			// 关于页面
 			LinkPreset.About,
 		],
+	});
+
+	// 站点统计（顶栏独立入口）
+	links.push({
+		name: "站点统计",
+		url: "/site-stats/",
+		icon: "material-symbols:monitoring",
 	});
 
 	// 自定义导航栏链接,并且支持多级菜单
